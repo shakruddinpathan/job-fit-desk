@@ -1,0 +1,119 @@
+.verdict {
+  display: grid;
+  gap: var(--s4);
+}
+.verdict__sentence {
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  max-width: 30ch;
+}
+.verdict__sentence:focus-visible {
+  outline-offset: 6px;
+}
+.verdict__summary {
+  max-width: 65ch;
+  font-size: var(--text-md);
+}
+
+/* Segmented score bar */
+.score {
+  display: grid;
+  gap: 6px;
+  max-width: 520px;
+}
+.score__label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.score__value {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 800;
+}
+.score__value .muted {
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+.score__bar {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 3px;
+}
+.score__seg {
+  height: 14px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.score__bar--high .score__seg--on {
+  background: var(--matched);
+}
+.score__bar--mid .score__seg--on {
+  background: var(--partial);
+}
+.score__bar--low .score__seg--on {
+  background: var(--missing);
+}
+/* Scale labels sit at 0, 45, 70 and 100: the verdict thresholds */
+.score__scale {
+  position: relative;
+  height: 1.2em;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.score__scale span {
+  position: absolute;
+}
+.score__scale span:nth-child(1) {
+  left: 0;
+}
+.score__scale span:nth-child(2) {
+  left: 22.5%;
+  transform: translateX(-50%);
+}
+.score__scale span:nth-child(3) {
+  left: 57.5%;
+  transform: translateX(-50%);
+}
+.score__scale span:nth-child(4) {
+  left: 85%;
+  transform: translateX(-50%);
+}
+.score__scale span:nth-child(5) {
+  right: 0;
+}
+
+.verdict__strengths {
+  display: grid;
+  gap: var(--s2);
+}
+.verdict__strengths ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--s3);
+}
+.verdict__strengths li {
+  display: grid;
+  gap: 2px;
+  padding-left: var(--s4);
+  border-left: 2px solid var(--matched);
+}
+.verdict__point {
+  font-weight: 700;
+}
+.verdict__evidence {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 520px) {
+  .score__scale span:nth-child(2),
+  .score__scale span:nth-child(3),
+  .score__scale span:nth-child(4) {
+    display: none;
+  }
+}

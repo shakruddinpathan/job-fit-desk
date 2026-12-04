@@ -1,0 +1,143 @@
+.ledger {
+  display: grid;
+  gap: var(--s5);
+}
+.ledger__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+}
+.ledger__legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: var(--s4);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.ledger__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ledger__group {
+  display: grid;
+  gap: var(--s2);
+}
+.ledger__group-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-md);
+}
+
+.ledger__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+}
+
+/* One row: skill | status bar | evidence */
+.ledger__row {
+  display: grid;
+  grid-template-columns: minmax(120px, 190px) 56px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s4);
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--line);
+}
+.ledger__skill {
+  display: grid;
+  min-width: 0;
+}
+.ledger__name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.ledger__status {
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+.ledger__row--matched .ledger__status {
+  color: var(--matched-text);
+}
+.ledger__row--partial .ledger__status {
+  color: var(--partial-text);
+}
+.ledger__row--missing .ledger__status {
+  color: var(--missing-text);
+}
+
+/* Status bars: solid = matched, hatched = partial, outline = missing.
+   Pattern + label, so status is never shown by colour alone. */
+.ledger__bar {
+  display: block;
+  height: 12px;
+  margin-top: 6px;
+  border-radius: 2px;
+  border: 1.5px solid transparent;
+}
+.ledger__bar--mini {
+  width: 22px;
+  height: 9px;
+  margin: 0;
+}
+.ledger__bar--matched {
+  background: var(--matched);
+  border-color: var(--matched);
+}
+.ledger__bar--partial {
+  border-color: var(--partial);
+  background: repeating-linear-gradient(135deg, var(--partial) 0 2px, transparent 2px 5px);
+}
+.ledger__bar--missing {
+  border-color: var(--missing);
+  background: transparent;
+}
+
+.ledger__evidence {
+  display: grid;
+  gap: var(--s2);
+  justify-items: start;
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: 1.7;
+}
+.ledger__quote {
+  overflow-wrap: anywhere;
+}
+.ledger__empty {
+  color: var(--muted);
+  font-style: italic;
+}
+.ledger__more {
+  min-height: 24px;
+  padding: 0;
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
+/* When the report arrives, the highlighter sweeps across each line, row by row */
+.ledger__quote .hl {
+  animation: ledger-sweep 0.55s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 150ms);
+}
+@keyframes ledger-sweep {
+  from {
+    background-size: 0% 78%;
+  }
+}
+
+@media (max-width: 640px) {
+  .ledger__row {
+    grid-template-columns: minmax(0, 1fr) 56px;
+    gap: var(--s2) var(--s3);
+  }
+  .ledger__evidence {
+    grid-column: 1 / -1;
+  }
+}

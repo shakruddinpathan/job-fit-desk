@@ -1,0 +1,78 @@
+.upload {
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+  padding: var(--s6) var(--s5);
+  text-align: center;
+  background: var(--surface);
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.upload--dragging {
+  border-color: var(--ink);
+  border-style: solid;
+  background: var(--surface-sunken);
+}
+.upload__icon {
+  width: 36px;
+  height: 44px;
+  color: var(--muted);
+  margin-bottom: var(--s1);
+}
+.upload__icon-mark {
+  fill: var(--hl);
+}
+.upload__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-lg);
+}
+.upload__hint {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  margin-bottom: var(--s2);
+  overflow-wrap: anywhere;
+}
+
+.upload__privacy {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+/* Reading state: an indeterminate bar that sweeps like a highlighter */
+.upload--reading {
+  border-style: solid;
+  justify-items: start;
+  text-align: left;
+}
+.upload__progress {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-sunken);
+  overflow: hidden;
+}
+.upload__progress span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--hl);
+  animation: upload-sweep 1.4s var(--ease) infinite;
+}
+@keyframes upload-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .upload__progress span {
+    width: 100%;
+    animation: none;
+    opacity: 0.6;
+  }
+}

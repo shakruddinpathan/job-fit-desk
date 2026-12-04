@@ -1,0 +1,71 @@
+/* The report is the one "paper" object on the desk: a white sheet with a
+   second sheet peeking out behind it. Everything inside is separated by
+   rules, not boxes. */
+.sheet {
+  display: grid;
+  gap: var(--s6);
+  padding: var(--s7) var(--s7) var(--s5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  box-shadow:
+    7px 7px 0 -1px var(--surface),
+    7px 7px 0 0 var(--line);
+  animation: sheet-in 0.35s var(--ease) both;
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (max-width: 720px) {
+  .sheet {
+    padding: var(--s5) var(--s4) var(--s3);
+    gap: var(--s5);
+    box-shadow: none;
+  }
+}
+
+.sheet__rule {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.sheet__columns {
+  display: grid;
+  gap: var(--s6);
+}
+@media (min-width: 720px) {
+  .sheet__columns {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.sheet__notice {
+  padding: var(--s3) var(--s4);
+  border-left: 4px solid var(--partial);
+  background: color-mix(in srgb, var(--partial) 10%, var(--surface));
+  font-size: var(--text-sm);
+}
+
+/* Section headings inside the report */
+.report-heading {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+/* "Saved result" label: a quiet strip at the top of the sheet */
+.sheet__cached {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding: var(--s2) var(--s2) var(--s2) var(--s4);
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+  border: 1px solid var(--line);
+  font-size: var(--text-sm);
+}

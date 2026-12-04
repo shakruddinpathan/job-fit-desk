@@ -1,0 +1,18 @@
+.error-note {
+  display: grid;
+  gap: var(--s1);
+  padding: var(--s3) var(--s4);
+  border-left: 4px solid var(--missing);
+  background: color-mix(in srgb, var(--missing) 8%, var(--surface));
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: var(--text-sm);
+}
+.error-note__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-md);
+  color: var(--missing-text);
+}
+.error-note__fix {
+  margin-top: var(--s1);
+}

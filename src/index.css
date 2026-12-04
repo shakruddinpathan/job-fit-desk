@@ -1,0 +1,262 @@
+/* ==========================================================
+   Design tokens: "a recruiter's desk"
+   Cool paper-and-ink palette; the only warm colour is the
+   yellow highlighter, used to mark real evidence.
+   ========================================================== */
+:root {
+  --page: #eef1f5;
+  --surface: #ffffff;
+  --surface-sunken: #f5f7fa;
+  --ink: #17202e;
+  --muted: #5b6576;
+  --line: #d6dce5;
+  --line-strong: #aeb8c6;
+
+  --hl: #ffe45c; /* highlighter */
+  --hl-text: var(--ink);
+
+  /* Status colours: fill = bars and icons, text = readable on surface */
+  --matched: #1f8a5b;
+  --partial: #c77a12;
+  --missing: #c2412d;
+  --matched-text: #1a7a50;
+  --partial-text: #8f5507;
+  --missing-text: #b03a27;
+
+  --focus: #2456d6;
+
+  /* Type */
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --text-xs: 0.8125rem; /* 13px */
+  --text-sm: 0.875rem; /* 14px */
+  --text-md: 1rem; /* 16px */
+  --text-lg: 1.25rem; /* 20px */
+  --text-xl: 1.5625rem; /* 25px */
+  --text-2xl: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
+
+  /* Space (4px grid) and shape */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --radius: 6px;
+  --radius-lg: 10px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #121722;
+    --surface: #1a2130;
+    --surface-sunken: #151b27;
+    --ink: #e6eaf2;
+    --muted: #9ba5b7;
+    --line: #2b3447;
+    --line-strong: #46526a;
+
+    --hl: rgba(255, 222, 70, 0.3); /* translucent so light text stays readable */
+    --hl-text: #fff6cc;
+
+    --matched: #3fbf85;
+    --partial: #eba23f;
+    --missing: #f0735d;
+    --matched-text: #5fd39d;
+    --partial-text: #f3b55c;
+    --missing-text: #f78f7c;
+
+    --focus: #8fb2ff;
+  }
+}
+
+/* ==========================================================
+   Base
+   ========================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ==========================================================
+   Shared building blocks
+   ========================================================== */
+
+/* Buttons: one solid primary, one quiet secondary, one text-only */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 40px;
+  padding: 0 var(--s4);
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  font-weight: 700;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.btn--primary {
+  background: var(--ink);
+  color: var(--surface);
+}
+.btn--primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--ink) 85%, var(--page));
+}
+.btn--secondary {
+  background: var(--surface);
+  border-color: var(--line-strong);
+}
+.btn--secondary:not(:disabled):hover {
+  border-color: var(--ink);
+}
+.btn--text {
+  min-height: 32px;
+  padding: 0 var(--s2);
+  background: none;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-strong);
+}
+.btn--text:hover {
+  text-decoration-color: var(--ink);
+}
+.btn--block {
+  width: 100%;
+}
+
+/* The highlighter mark: a slightly uneven stroke behind the text */
+.hl {
+  color: var(--hl-text);
+  background-color: transparent;
+  background-image: linear-gradient(100deg, transparent 0.4em, var(--hl) 0.45em, var(--hl) calc(100% - 0.35em), transparent calc(100% - 0.3em));
+  background-repeat: no-repeat;
+  background-size: 100% 78%;
+  background-position: 0 60%;
+  padding: 0 0.35em;
+  margin: 0 -0.2em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  border-radius: 0.3em 0.5em 0.35em 0.45em;
+}
+
+/* Text inputs */
+.field {
+  display: grid;
+  gap: var(--s1);
+}
+.field__label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.input {
+  width: 100%;
+  min-height: 40px;
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.input:focus-visible {
+  outline-offset: 0;
+  border-color: var(--focus);
+}
+
+/* Small section label inside panels */
+.label {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Expand / collapse with a height animation.
+   Closed content also gets the `inert` attribute so it can't be focused. */
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.25s var(--ease);
+}
+.collapse[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+.collapse > * {
+  overflow: hidden;
+  min-height: 0;
+}

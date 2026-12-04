@@ -1,0 +1,167 @@
+/* Shared styles for the smaller report panels (gaps, prep, conditions) */
+.panel {
+  display: grid;
+  gap: var(--s3);
+  align-content: start;
+  min-width: 0;
+}
+.panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s2);
+}
+.panel__intro {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.panel-stack {
+  display: grid;
+  gap: var(--s6);
+  align-content: start;
+}
+
+/* Gaps */
+.gaps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s4);
+}
+.gap {
+  display: grid;
+  gap: var(--s1);
+}
+.gap__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+}
+.gap__point {
+  font-weight: 700;
+}
+.gap__fix {
+  font-size: var(--text-sm);
+  padding-left: var(--s3);
+  border-left: 2px solid var(--line);
+  margin-left: 2px;
+}
+.gap__fix-label {
+  font-weight: 700;
+}
+
+.badge {
+  flex: none;
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 4px;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  border: 1.5px solid currentColor;
+}
+.badge--high {
+  color: var(--surface);
+  background: var(--missing);
+  border-color: var(--missing);
+}
+.badge--medium {
+  color: var(--partial-text);
+}
+.badge--low {
+  color: var(--muted);
+}
+
+/* Keywords */
+.keywords {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.keywords li {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  background: var(--surface-sunken);
+  border: 1px solid var(--line);
+}
+
+/* Interview prep checklist */
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+}
+.checklist__item {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.checklist__item input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--matched);
+}
+.checklist__item input:checked + span {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+/* Conditions */
+.conditions {
+  display: grid;
+  gap: var(--s6);
+}
+@media (min-width: 720px) {
+  .conditions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.marks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+  font-size: var(--text-sm);
+}
+.mark {
+  display: flex;
+  gap: var(--s2);
+  align-items: flex-start;
+}
+.mark__icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+.mark--ok .mark__icon {
+  color: var(--matched-text);
+  border: 1.5px solid var(--matched);
+}
+.mark--issue .mark__icon {
+  color: var(--surface);
+  background: var(--missing);
+}
+.unsaid {
+  margin: 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: var(--s1);
+  font-size: var(--text-sm);
+}

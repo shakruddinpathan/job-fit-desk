@@ -1,0 +1,19 @@
+.step {
+  display: grid;
+  gap: var(--s4);
+}
+.step__title {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  font-size: var(--text-lg);
+}
+.step__body {
+  display: grid;
+  gap: var(--s3);
+  min-width: 0;
+}
+.step-number--done {
+  background: var(--ink);
+  color: var(--surface);
+}

@@ -1,0 +1,172 @@
+/* Deliberately quieter than the report: a "behind the scenes" log */
+.trace {
+  border-top: 1px solid var(--line);
+  padding-top: var(--s2);
+}
+.trace__heading {
+  font-size: var(--text-md);
+}
+.trace__toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  width: 100%;
+  padding: var(--s3) 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.trace__chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  transition: transform 0.2s var(--ease);
+}
+.trace__toggle[aria-expanded='true'] .trace__chevron {
+  transform: rotate(90deg);
+}
+.trace__summary {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.trace__meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--s3);
+  margin: var(--s2) 0 var(--s4);
+  padding: var(--s3) var(--s4);
+  background: var(--surface-sunken);
+  border-radius: var(--radius);
+}
+.trace__engine {
+  grid-column: 1 / -1;
+}
+.trace__meta dt {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.trace__meta dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.trace__steps {
+  margin: 0 0 var(--s2);
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+}
+/* A vertical timeline: numbered dots joined by a line */
+.trace__step {
+  counter-increment: step;
+  position: relative;
+  display: grid;
+  gap: var(--s1);
+  padding: 0 0 var(--s4) 36px;
+  font-size: var(--text-sm);
+  min-width: 0;
+}
+.trace__step::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.trace__step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 11.5px;
+  top: 26px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--line);
+}
+.trace__step--final::before {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+.trace__step--nudge::before,
+.trace__step--note::before,
+.trace__step--fallback::before {
+  border-color: var(--partial);
+}
+.trace__title {
+  font-weight: 700;
+  min-height: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s1);
+}
+.trace__title code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--line);
+}
+.trace__text {
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.trace__data summary {
+  cursor: pointer;
+  width: fit-content;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.trace__data pre {
+  margin: var(--s1) 0 0;
+  padding: var(--s3);
+  max-height: 280px;
+  overflow: auto;
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* "LLM" / "Code" tag on Fast-mode stages: shows where tokens are spent */
+.trace__tag {
+  margin-left: var(--s1);
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+}
+.trace__tag--llm {
+  background: var(--hl);
+  color: var(--hl-text);
+  border-color: transparent;
+}
+.trace__cached {
+  grid-column: 1 / -1;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
