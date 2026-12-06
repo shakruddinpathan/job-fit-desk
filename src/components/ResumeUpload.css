@@ -7,14 +7,31 @@
   background: var(--surface);
   border: 1.5px dashed var(--line-strong);
   border-radius: var(--radius-lg);
-  transition: border-color 0.15s, background-color 0.15s;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    transform 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
 }
+/* Drag-over: accent wash + ring, solid border, slight grow */
 .upload--dragging {
-  border-color: var(--ink);
+  border-color: var(--accent);
   border-style: solid;
-  background: var(--surface-sunken);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  box-shadow: 0 0 0 6px var(--accent-soft);
+  transform: scale(1.01);
+  box-shadow: var(--shadow-md);
+}
+.upload--dragging .upload__icon {
+  transform: translateY(-3px);
+}
+.upload__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
 }
 .upload__icon {
+  transition: transform 0.2s var(--ease);
   width: 36px;
   height: 44px;
   color: var(--muted);

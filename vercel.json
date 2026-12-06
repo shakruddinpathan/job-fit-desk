@@ -7,7 +7,7 @@
   "functions": {
     "api/index.ts": {
       "maxDuration": 60,
-      "includeFiles": "node_modules/unpdf/dist/**"
+      "includeFiles": "node_modules/{unpdf/dist,@sparticuz/chromium/bin,@fontsource/arimo/files}/**"
     }
   },
   "rewrites": [

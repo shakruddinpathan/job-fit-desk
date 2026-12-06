@@ -1,16 +1,31 @@
 /* ==========================================================
-   Design tokens: "a recruiter's desk"
-   Cool paper-and-ink palette; the only warm colour is the
-   yellow highlighter, used to mark real evidence.
+   Design tokens
+   Calm neutrals + one strong indigo accent. The only warm
+   colour is the yellow highlighter, used for real evidence.
+   Theme lives on <html data-theme="light|dark"> (ThemeToggle).
    ========================================================== */
 :root {
-  --page: #eef1f5;
+  --page: #f7f8fb;
   --surface: #ffffff;
-  --surface-sunken: #f5f7fa;
-  --ink: #17202e;
-  --muted: #5b6576;
-  --line: #d6dce5;
-  --line-strong: #aeb8c6;
+  --surface-sunken: #f1f3f8;
+  --ink: #0f1420;
+  --muted: #5a6476;
+  --line: #e3e7ef;
+  --line-strong: #c3cad7;
+
+  /* Accent: buttons, current step, links */
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-contrast: #ffffff;
+  --accent-text: #4338ca;
+  --accent-soft: rgb(79 70 229 / 0.1);
+  --glow-1: rgb(99 102 241 / 0.35);
+  --glow-2: rgb(236 72 153 / 0.18);
+  --glow-3: rgb(14 165 233 / 0.22);
+
+  /* Glass cards */
+  --glass: rgb(255 255 255 / 0.72);
+  --glass-border: rgb(15 20 32 / 0.08);
 
   --hl: #ffe45c; /* highlighter */
   --hl-text: var(--ink);
@@ -23,17 +38,17 @@
   --partial-text: #8f5507;
   --missing-text: #b03a27;
 
-  --focus: #2456d6;
+  --focus: #4f46e5;
 
-  /* Type */
-  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
-  --font-body: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;
+  /* Type: Inter, clear scale */
+  --font-display: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: var(--font-display);
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --text-xs: 0.8125rem; /* 13px */
-  --text-sm: 0.875rem; /* 14px */
+  --text-sm: 0.9375rem; /* 15px */
   --text-md: 1rem; /* 16px */
   --text-lg: 1.25rem; /* 20px */
-  --text-xl: 1.5625rem; /* 25px */
+  --text-xl: 1.5rem; /* 24px */
   --text-2xl: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
 
   /* Space (4px grid) and shape */
@@ -44,35 +59,66 @@
   --s5: 24px;
   --s6: 32px;
   --s7: 48px;
-  --radius: 6px;
-  --radius-lg: 10px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgb(15 20 32 / 0.05), 0 1px 1px rgb(15 20 32 / 0.03);
+  --shadow-md: 0 6px 16px -4px rgb(15 20 32 / 0.1), 0 2px 4px rgb(15 20 32 / 0.04);
+  --shadow-lg: 0 20px 40px -12px rgb(15 20 32 / 0.22);
 
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #121722;
-    --surface: #1a2130;
-    --surface-sunken: #151b27;
-    --ink: #e6eaf2;
-    --muted: #9ba5b7;
-    --line: #2b3447;
-    --line-strong: #46526a;
+[data-theme='dark'] {
+  --page: #0b0d12;
+  --surface: #13161e;
+  --surface-sunken: #0f1218;
+  --ink: #eceef4;
+  --muted: #9aa3b5;
+  --line: #232837;
+  --line-strong: #3a4257;
 
-    --hl: rgba(255, 222, 70, 0.3); /* translucent so light text stays readable */
-    --hl-text: #fff6cc;
+  --accent: #6366f1;
+  --accent-hover: #7477f5;
+  --accent-contrast: #ffffff;
+  --accent-text: #a5a8ff;
+  --accent-soft: rgb(129 140 248 / 0.14);
+  --glow-1: rgb(99 102 241 / 0.4);
+  --glow-2: rgb(236 72 153 / 0.16);
+  --glow-3: rgb(14 165 233 / 0.18);
 
-    --matched: #3fbf85;
-    --partial: #eba23f;
-    --missing: #f0735d;
-    --matched-text: #5fd39d;
-    --partial-text: #f3b55c;
-    --missing-text: #f78f7c;
+  --glass: rgb(19 22 30 / 0.7);
+  --glass-border: rgb(255 255 255 / 0.07);
 
-    --focus: #8fb2ff;
-  }
+  --hl: rgba(255, 222, 70, 0.3); /* translucent so light text stays readable */
+  --hl-text: #fff6cc;
+
+  --matched: #3fbf85;
+  --partial: #eba23f;
+  --missing: #f0735d;
+  --matched-text: #5fd39d;
+  --partial-text: #f3b55c;
+  --missing-text: #f78f7c;
+
+  --focus: #a5a8ff;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 8px 20px -6px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 24px 48px -12px rgb(0 0 0 / 0.7);
+  color-scheme: dark;
+}
+
+/* Smooth colour cross-fade while switching theme (class set for 400 ms) */
+.theme-anim,
+.theme-anim *,
+.theme-anim *::before,
+.theme-anim *::after {
+  transition:
+    background-color 0.35s var(--ease),
+    border-color 0.35s var(--ease),
+    color 0.35s var(--ease),
+    fill 0.35s,
+    stroke 0.35s !important;
 }
 
 /* ==========================================================
@@ -94,8 +140,17 @@ body {
   color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--text-md);
-  line-height: 1.55;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden; /* never scroll sideways on phones */
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+/* No iOS zoom on any text field */
+input,
+textarea,
+select {
+  font-size: max(16px, 1em);
 }
 
 h1,
@@ -105,7 +160,7 @@ h4 {
   font-family: var(--font-display);
   line-height: 1.15;
   margin: 0;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 p {
@@ -122,7 +177,7 @@ textarea {
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 3px;
+  border-radius: 6px;
 }
 
 .visually-hidden {
@@ -148,25 +203,49 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: var(--s2);
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 var(--s4);
   border-radius: var(--radius);
   border: 1px solid transparent;
-  font-weight: 700;
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
   font-size: var(--text-sm);
   cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+/* Lift on hover, press down on click */
+.btn:not(:disabled):not(.btn--text):hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+.btn:not(:disabled):active {
+  transform: scale(0.97);
+  box-shadow: none;
+  transition-duration: 0.08s;
+}
+.btn--lg {
+  min-height: 48px;
+  padding: 0 var(--s5);
+  font-size: var(--text-md);
 }
 .btn:disabled {
   cursor: not-allowed;
   opacity: 0.5;
 }
 .btn--primary {
-  background: var(--ink);
-  color: var(--surface);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, white), var(--accent));
+  color: var(--accent-contrast);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 1px 2px rgb(15 20 32 / 0.2);
 }
 .btn--primary:not(:disabled):hover {
-  background: color-mix(in srgb, var(--ink) 85%, var(--page));
+  background: var(--accent-hover);
+  box-shadow: 0 8px 20px -6px var(--glow-1);
 }
 .btn--secondary {
   background: var(--surface);
@@ -176,7 +255,7 @@ textarea {
   border-color: var(--ink);
 }
 .btn--text {
-  min-height: 32px;
+  min-height: 44px;
   padding: 0 var(--s2);
   background: none;
   color: var(--ink);
@@ -185,7 +264,19 @@ textarea {
   text-decoration-color: var(--line-strong);
 }
 .btn--text:hover {
-  text-decoration-color: var(--ink);
+  text-decoration-color: var(--accent);
+}
+/* Mobile: the step's main button sticks to the bottom, in thumb reach */
+@media (max-width: 640px) {
+  .cta-sticky {
+    position: sticky;
+    bottom: calc(var(--s3) + env(safe-area-inset-bottom));
+    z-index: 4;
+    width: 100%;
+    min-height: 52px;
+    font-size: var(--text-md);
+    box-shadow: var(--shadow-lg);
+  }
 }
 .btn--block {
   width: 100%;
@@ -217,8 +308,9 @@ textarea {
 }
 .input {
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   padding: var(--s2) var(--s3);
+  font-size: max(16px, 1em); /* 16px+ stops iOS zooming on focus */
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--surface);
@@ -226,6 +318,7 @@ textarea {
 .input:focus-visible {
   outline-offset: 0;
   border-color: var(--focus);
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
 /* Small section label inside panels */
@@ -236,7 +329,68 @@ textarea {
   color: var(--muted);
 }
 
+/* Glass card: translucent surface, soft border and shadow */
+.card {
+  padding: var(--s5);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* Inline spinner (inherits the text colour) */
+.spinner {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.7s linear infinite;
+}
+
+/* Shared motion: fade + slide up, used with a small stagger */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.15);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .theme-anim * {
+    transition: none !important;
+  }
+  .btn:hover,
+  .btn:active {
+    transform: none !important;
+  }
   *,
   *::before,
   *::after {
@@ -259,4 +413,14 @@ textarea {
 .collapse > * {
   overflow: hidden;
   min-height: 0;
+}
+
+/* Sections we scroll to: stop below the sticky masthead (60px + gap) */
+.scroll-target,
+[data-focus] {
+  scroll-margin-top: 76px;
+}
+/* Headings focused by code (not by the user) need no focus ring */
+[data-focus]:focus:not(:focus-visible) {
+  outline: none;
 }

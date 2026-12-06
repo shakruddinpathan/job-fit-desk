@@ -90,7 +90,7 @@
   border: 1.5px solid var(--line-strong);
   background: var(--surface);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 .trace__step:not(:last-child)::after {
   content: '';
@@ -102,9 +102,9 @@
   background: var(--line);
 }
 .trace__step--final::before {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--surface);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
 }
 .trace__step--nudge::before,
 .trace__step--note::before,
@@ -157,7 +157,7 @@
   border-radius: 4px;
   border: 1px solid var(--line-strong);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
 }
 .trace__tag--llm {

@@ -16,74 +16,95 @@
   font-size: var(--text-md);
 }
 
-/* Segmented score bar */
-.score {
-  display: grid;
-  gap: 6px;
-  max-width: 520px;
-}
-.score__label {
+/* Verdict card: score ring on the left, sentence on the right */
+.verdict__top {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: var(--text-sm);
-  font-weight: 700;
+  align-items: center;
+  gap: var(--s5);
+  padding: var(--s5);
+  border-radius: var(--radius-lg);
+  background: var(--surface-sunken);
+  border: 1px solid var(--line);
 }
-.score__value {
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: 800;
-}
-.score__value .muted {
-  font-size: var(--text-sm);
-  font-weight: 400;
-}
-.score__bar {
+.verdict__text {
   display: grid;
-  grid-template-columns: repeat(20, 1fr);
-  gap: 3px;
+  gap: var(--s2);
+  min-width: 0;
 }
-.score__seg {
-  height: 14px;
-  border-radius: 2px;
-  background: var(--line);
-}
-.score__bar--high .score__seg--on {
-  background: var(--matched);
-}
-.score__bar--mid .score__seg--on {
-  background: var(--partial);
-}
-.score__bar--low .score__seg--on {
-  background: var(--missing);
-}
-/* Scale labels sit at 0, 45, 70 and 100: the verdict thresholds */
-.score__scale {
-  position: relative;
-  height: 1.2em;
+.verdict__kicker {
   font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--muted);
 }
-.score__scale span {
+.verdict--high {
+  --band: var(--matched);
+}
+.verdict--mid {
+  --band: var(--partial);
+}
+.verdict--low {
+  --band: var(--missing);
+}
+
+.ring {
+  position: relative;
+  flex: none;
+  width: 128px;
+  height: 128px;
+}
+.ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg); /* start the arc at 12 o'clock */
+}
+.ring circle {
+  fill: none;
+  stroke-width: 10;
+}
+.ring__track {
+  stroke: var(--line);
+}
+.ring__arc {
+  stroke: var(--band);
+  stroke-linecap: round;
+  stroke-dashoffset: var(--target);
+  animation: ring-fill 0.9s var(--ease) both;
+}
+@keyframes ring-fill {
+  from {
+    stroke-dashoffset: var(--circ);
+  }
+}
+.ring__value {
   position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
-.score__scale span:nth-child(1) {
-  left: 0;
+.ring__value small {
+  font-size: var(--text-xs);
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 2px;
 }
-.score__scale span:nth-child(2) {
-  left: 22.5%;
-  transform: translateX(-50%);
-}
-.score__scale span:nth-child(3) {
-  left: 57.5%;
-  transform: translateX(-50%);
-}
-.score__scale span:nth-child(4) {
-  left: 85%;
-  transform: translateX(-50%);
-}
-.score__scale span:nth-child(5) {
-  right: 0;
+@media (max-width: 520px) {
+  .verdict__top {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--s4);
+  }
+  .ring {
+    width: 104px;
+    height: 104px;
+  }
 }
 
 .verdict__strengths {
@@ -98,6 +119,7 @@
   gap: var(--s3);
 }
 .verdict__strengths li {
+  animation: rise 0.3s var(--ease) both;
   display: grid;
   gap: 2px;
   padding-left: var(--s4);
@@ -110,10 +132,35 @@
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }
-@media (max-width: 520px) {
-  .score__scale span:nth-child(2),
-  .score__scale span:nth-child(3),
-  .score__scale span:nth-child(4) {
-    display: none;
+
+/* "Tailor my CV" call to action inside the verdict card */
+.verdict__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s4) var(--s5);
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--accent);
+  background: var(--accent-soft);
+}
+.verdict__cta-title {
+  font-weight: 700;
+}
+.verdict__cta-hint {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+.verdict__chip {
+  font-weight: 600;
+  padding: var(--s1) var(--s3);
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+}
+@media (max-width: 640px) {
+  .verdict__cta .btn {
+    width: 100%;
   }
 }

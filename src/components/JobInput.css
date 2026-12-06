@@ -46,11 +46,7 @@
 }
 .mode__options {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 3px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
+  gap: var(--s2); /* stacked radio cards: the labels are full sentences */
 }
 .mode__option {
   position: relative;
@@ -63,18 +59,39 @@
   cursor: pointer;
 }
 .mode__option span {
-  display: grid;
-  place-items: center;
-  min-height: 34px;
-  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 44px;
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
   font-size: var(--text-sm);
   font-weight: 700;
   color: var(--muted);
-  transition: background-color 0.15s, color 0.15s;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+/* The radio dot */
+.mode__option span::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  transition: border-width 0.15s var(--ease), border-color 0.15s;
+}
+.mode__option:hover span {
+  border-color: var(--line-strong);
 }
 .mode__option input:checked + span {
-  background: var(--ink);
-  color: var(--surface);
+  border-color: var(--accent);
+  color: var(--ink);
+  background: var(--surface-sunken);
+}
+.mode__option input:checked + span::before {
+  border: 5px solid var(--ink);
 }
 .mode__option input:focus-visible + span {
   outline: 2px solid var(--focus);

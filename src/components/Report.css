@@ -7,17 +7,13 @@
   padding: var(--s7) var(--s7) var(--s5);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: var(--radius-lg);
+  /* soft shadow + a second sheet peeking out behind */
   box-shadow:
-    7px 7px 0 -1px var(--surface),
-    7px 7px 0 0 var(--line);
-  animation: sheet-in 0.35s var(--ease) both;
-}
-@keyframes sheet-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
+    var(--shadow-md),
+    8px 8px 0 -1px var(--surface),
+    8px 8px 0 0 var(--line);
+  animation: rise 0.3s var(--ease) both;
 }
 @media (max-width: 720px) {
   .sheet {
@@ -33,18 +29,50 @@
   border-top: 1px solid var(--line);
 }
 
-.sheet__columns {
+/* Cards grid. The panel wrappers use display: contents so every .panel
+   becomes its own card in the grid. */
+.cards {
   display: grid;
-  gap: var(--s6);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--s4);
+  align-items: start;
 }
-@media (min-width: 720px) {
-  .sheet__columns {
-    grid-template-columns: 1fr 1fr;
-  }
+.cards .panel-stack,
+.cards .conditions {
+  display: contents;
+}
+.cards .panel {
+  padding: var(--s5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  animation: rise 0.3s var(--ease) both;
+  transition: box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.cards .panel:hover {
+  box-shadow: var(--shadow-md);
+}
+/* Stagger the cards in DOM order: gaps, keywords, prep, conditions, unsaid */
+.cards > :nth-child(2) > .panel:nth-child(1) {
+  animation-delay: 60ms;
+}
+.cards > :nth-child(2) > .panel:nth-child(2) {
+  animation-delay: 120ms;
+}
+.cards > :nth-child(3) > .panel:nth-child(1) {
+  animation-delay: 180ms;
+}
+.cards > :nth-child(3) > .panel:nth-child(2) {
+  animation-delay: 240ms;
+}
+.cards .report-heading {
+  font-size: var(--text-md);
 }
 
 .sheet__notice {
   padding: var(--s3) var(--s4);
+  border-radius: var(--radius);
   border-left: 4px solid var(--partial);
   background: color-mix(in srgb, var(--partial) 10%, var(--surface));
   font-size: var(--text-sm);
@@ -68,4 +96,32 @@
   background: var(--surface-sunken);
   border: 1px solid var(--line);
   font-size: var(--text-sm);
+}
+
+/* Mobile only: sticky "Tailor my CV" button while scrolling the report */
+.sticky-tailor {
+  display: none;
+}
+@media (max-width: 640px) {
+  .sticky-tailor {
+    display: inline-flex;
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--s4) + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 20;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+    animation: sticky-in 0.25s ease-out both;
+  }
+}
+@keyframes sticky-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sticky-tailor {
+    animation: none;
+  }
 }

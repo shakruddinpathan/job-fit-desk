@@ -27,9 +27,9 @@
   background: var(--surface);
 }
 .chip--strong {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--surface);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
 }
 .chip--basic {
   border-style: dashed;
@@ -59,7 +59,7 @@
 }
 .chips__input {
   width: 100%;
-  min-height: 30px;
+  min-height: 40px;
   padding: 0 var(--s2);
   border: 1px dashed transparent;
   border-radius: 999px;

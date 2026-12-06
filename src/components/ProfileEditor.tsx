@@ -32,6 +32,11 @@ export default function ProfileEditor({ fileName, profile, onChange, onReplace, 
   return (
     <div className={`profile${justUploaded ? ' profile--fresh' : ''}`}>
       <div className="profile__head">
+        {justUploaded && (
+          <p className="profile__ok" role="status">
+            <span className="profile__ok-icon" aria-hidden="true">✓</span> Resume read. Check the details below.
+          </p>
+        )}
         <h3 className="profile__name">
           <span className="profile__name-mark">{profile.name || 'Your profile'}</span>
         </h3>

@@ -2,7 +2,7 @@
 // Every function here accepts `unknown` and NEVER throws: bad values become
 // sensible defaults. This is what keeps a small local model from crashing the app.
 import { DEFAULT_PREFERENCES } from '../src/types.js'
-import type { CandidateProfile, Preferences, Profile, Report, Severity, SkillRow, TailoredResume, Verdict } from '../src/types.js'
+import type { CandidateProfile, Preferences, Profile, Report, Severity, SkillRow, TailoredLine, TailoredResume, Verdict } from '../src/types.js'
 import { asRecord } from './llm.js'
 import { skillKey } from './skills.js'
 
@@ -173,10 +173,24 @@ const norm = (s: string) => ` ${s.toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').tr
 const hasTerm = (text: string, term: string) => norm(term).trim() !== '' && norm(text).includes(norm(term))
 const numbersIn = (s: string) => s.match(/\d+/g) ?? []
 
+const LINE_STATUSES: TailoredLine['status'][] = ['unchanged', 'edited', 'removed']
+
+/** The resume as clean lines (whitespace collapsed, blanks dropped). */
+export function resumeLines(resumeText: string): string[] {
+  return resumeText
+    .split(/\r?\n/)
+    .map((l) => l.trim().replace(/\s+/g, ' '))
+    .filter(Boolean)
+    .slice(0, 300)
+}
+
 /**
  * Enforce the hard rule: nothing that is not in the resume.
- * - bullets whose "original" is not really in the resume are dropped
- * - text with a number that is not in the resume is dropped
+ * The output is rebuilt from the resume's own lines, so order and sections are always the original ones:
+ * - a model line whose "original" is not a resume line is ignored (the resume line stays)
+ * - "unchanged" lines are the resume line, word for word
+ * - an edit with a new number or an unproven keyword is rejected (line stays unchanged)
+ * - resume lines the model skipped come back as "unchanged" in their place
  * - keywords the resume cannot prove move to missingButNotAdded
  */
 export function cleanTailoredResume(value: unknown, resumeText: string, ledger: SkillRow[], jobKeywords: string[]): TailoredResume {
@@ -187,29 +201,50 @@ export function cleanTailoredResume(value: unknown, resumeText: string, ledger: 
     hasTerm(resumeText, k) || ledger.some((row) => row.status !== 'missing' && row.evidence.length > 0 && skillKey(row.skill) === skillKey(k))
   // Job keywords the resume cannot prove: must never appear in new text
   const unproven = asStringArray([...jobKeywords, ...ledger.map((row) => row.skill)], 80, 60).filter((k) => !proven(k))
-  const honest = (text: string, original = '') =>
+  const honest = (text: string, original: string) =>
     numbersIn(text).every((n) => resumeNumbers.has(n)) && !unproven.some((k) => hasTerm(text, k) && !hasTerm(original, k))
-  const keepIfHonest = (text: string) => (honest(text) ? text : '')
 
-  const experienceBullets = (Array.isArray(r.experienceBullets) ? r.experienceBullets : [])
-    .map((item) => {
-      const b = asRecord(item)
-      const original = asString(b.original, 400)
-      const rewritten = asString(b.rewritten, 400)
-      return { original, rewritten, keywordsUsed: asStringArray(b.keywordsUsed, 8, 60).filter((k) => proven(k) && hasTerm(rewritten, k)) }
-    })
-    .filter((b) => b.rewritten && isInText(b.original, resumeText) && honest(b.rewritten, b.original))
-    .slice(0, 8)
+  // Model decisions keyed by the normalised original line (first one wins)
+  const decisions = new Map<string, { text: string; status: TailoredLine['status']; keywordsUsed: string[] }>()
+  const titles = new Set<string>()
+  for (const sec of Array.isArray(r.sections) ? r.sections : []) {
+    const sr = asRecord(sec)
+    const title = norm(asString(sr.title, 200))
+    if (title.trim()) titles.add(title)
+    for (const item of Array.isArray(sr.lines) ? sr.lines : []) {
+      const l = asRecord(item)
+      const key = norm(asString(l.original, 600))
+      const status = LINE_STATUSES.find((st) => st === l.status) ?? 'unchanged'
+      if (key.trim() && !decisions.has(key)) decisions.set(key, { text: asString(l.text, 600), status, keywordsUsed: asStringArray(l.keywordsUsed, 8, 60) })
+    }
+  }
+
+  // Walk the resume itself: headings start sections, every other line is kept in place
+  const sections: TailoredResume['sections'] = [{ title: '', lines: [] }]
+  const used = new Set<string>()
+  for (const original of resumeLines(resumeText)) {
+    const key = norm(original)
+    const d = decisions.get(key)
+    if (titles.has(key) && !d) {
+      sections.push({ title: original, lines: [] })
+      continue
+    }
+    let line: TailoredLine = { original, text: original, status: 'unchanged', keywordsUsed: [] }
+    if (d?.status === 'removed') line = { ...line, status: 'removed' }
+    if (d?.status === 'edited' && d.text && norm(d.text) !== key && honest(d.text, original)) {
+      const keywordsUsed = d.keywordsUsed.filter((k) => proven(k) && hasTerm(d.text, k))
+      keywordsUsed.forEach((k) => used.add(k))
+      line = { original, text: d.text, status: 'edited', keywordsUsed }
+    }
+    sections[sections.length - 1].lines.push(line)
+  }
 
   // Every keyword the model claims to add must be proven; the rest is reported honestly
   const claimed = asStringArray(r.keywordsAdded, 20, 60)
   const missing = asStringArray([...asStringArray(r.missingButNotAdded, 20, 60), ...claimed.filter((k) => !proven(k)), ...unproven], 20, 60)
   return {
-    headline: keepIfHonest(asString(r.headline, 160)),
-    summary: keepIfHonest(asString(r.summary, 800)),
-    skills: asStringArray(r.skills, 20, 60).filter(proven),
-    experienceBullets,
-    keywordsAdded: claimed.filter(proven),
+    sections: sections.filter((s) => s.title || s.lines.length),
+    keywordsAdded: asStringArray([...used], 20, 60), // only keywords really placed in a line
     missingButNotAdded: missing.filter((k) => !proven(k)),
   }
 }

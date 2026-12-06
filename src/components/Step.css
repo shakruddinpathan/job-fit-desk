@@ -1,6 +1,16 @@
 .step {
   display: grid;
   gap: var(--s4);
+  animation: rise 0.3s var(--ease) both;
+}
+.step--collapsed {
+  gap: var(--s1);
+}
+.step__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
 }
 .step__title {
   display: flex;
@@ -8,12 +18,29 @@
   gap: var(--s3);
   font-size: var(--text-lg);
 }
+.step__summary {
+  padding-left: 40px; /* line up with the title text */
+  font-size: var(--text-sm);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: fade 0.25s var(--ease) both;
+}
 .step__body {
   display: grid;
   gap: var(--s3);
   min-width: 0;
+  padding-top: 2px; /* room for focus rings inside the collapse */
 }
 .step-number--done {
-  background: var(--ink);
-  color: var(--surface);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  animation: pop 0.35s var(--ease) both;
+}
+/* The profile sits inside the step card: no second box */
+.step__body > .profile {
+  padding: 0;
+  border: 0;
+  background: none;
 }
