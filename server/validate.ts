@@ -2,7 +2,7 @@
 // Every function here accepts `unknown` and NEVER throws: bad values become
 // sensible defaults. This is what keeps a small local model from crashing the app.
 import { DEFAULT_PREFERENCES } from '../src/types.js'
-import type { CandidateProfile, Preferences, Profile, Report, Severity, Verdict } from '../src/types.js'
+import type { CandidateProfile, Preferences, Profile, Report, Severity, SkillRow, TailoredResume, Verdict } from '../src/types.js'
 import { asRecord } from './llm.js'
 import { skillKey } from './skills.js'
 
@@ -150,4 +150,66 @@ function isInText(quote: string, text: string): boolean {
   const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim()
   const q = norm(quote)
   return q.length >= 8 && norm(text).includes(q)
+}
+
+// ---------- Tailored resume ----------
+
+const STATUSES: SkillRow['status'][] = ['matched', 'partial', 'missing']
+
+/** The skill ledger sent back by the browser: never trusted, cleaned like LLM output. */
+export function cleanSkillLedger(value: unknown): SkillRow[] {
+  return (Array.isArray(value) ? value : [])
+    .map((item) => {
+      const r = asRecord(item)
+      const status = STATUSES.find((s) => s === r.status) ?? 'missing'
+      return { skill: asString(r.skill, 60), status, required: asBoolean(r.required), evidence: asStringArray(r.evidence, 3, 300) }
+    })
+    .filter((r) => r.skill)
+    .slice(0, 60)
+}
+
+const norm = (s: string) => ` ${s.toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim()} `
+/** Whole-word, case-insensitive "is this term in the text?" */
+const hasTerm = (text: string, term: string) => norm(term).trim() !== '' && norm(text).includes(norm(term))
+const numbersIn = (s: string) => s.match(/\d+/g) ?? []
+
+/**
+ * Enforce the hard rule: nothing that is not in the resume.
+ * - bullets whose "original" is not really in the resume are dropped
+ * - text with a number that is not in the resume is dropped
+ * - keywords the resume cannot prove move to missingButNotAdded
+ */
+export function cleanTailoredResume(value: unknown, resumeText: string, ledger: SkillRow[], jobKeywords: string[]): TailoredResume {
+  const r = asRecord(value)
+  const resumeNumbers = new Set(numbersIn(resumeText))
+  // Proven = in the resume text, or a ledger skill with real resume evidence
+  const proven = (k: string) =>
+    hasTerm(resumeText, k) || ledger.some((row) => row.status !== 'missing' && row.evidence.length > 0 && skillKey(row.skill) === skillKey(k))
+  // Job keywords the resume cannot prove: must never appear in new text
+  const unproven = asStringArray([...jobKeywords, ...ledger.map((row) => row.skill)], 80, 60).filter((k) => !proven(k))
+  const honest = (text: string, original = '') =>
+    numbersIn(text).every((n) => resumeNumbers.has(n)) && !unproven.some((k) => hasTerm(text, k) && !hasTerm(original, k))
+  const keepIfHonest = (text: string) => (honest(text) ? text : '')
+
+  const experienceBullets = (Array.isArray(r.experienceBullets) ? r.experienceBullets : [])
+    .map((item) => {
+      const b = asRecord(item)
+      const original = asString(b.original, 400)
+      const rewritten = asString(b.rewritten, 400)
+      return { original, rewritten, keywordsUsed: asStringArray(b.keywordsUsed, 8, 60).filter((k) => proven(k) && hasTerm(rewritten, k)) }
+    })
+    .filter((b) => b.rewritten && isInText(b.original, resumeText) && honest(b.rewritten, b.original))
+    .slice(0, 8)
+
+  // Every keyword the model claims to add must be proven; the rest is reported honestly
+  const claimed = asStringArray(r.keywordsAdded, 20, 60)
+  const missing = asStringArray([...asStringArray(r.missingButNotAdded, 20, 60), ...claimed.filter((k) => !proven(k)), ...unproven], 20, 60)
+  return {
+    headline: keepIfHonest(asString(r.headline, 160)),
+    summary: keepIfHonest(asString(r.summary, 800)),
+    skills: asStringArray(r.skills, 20, 60).filter(proven),
+    experienceBullets,
+    keywordsAdded: claimed.filter(proven),
+    missingButNotAdded: missing.filter((k) => !proven(k)),
+  }
 }

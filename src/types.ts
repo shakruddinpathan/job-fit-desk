@@ -132,6 +132,36 @@ export interface AnalyzeResponse {
   cached: boolean
 }
 
+// ---------- API: POST /api/tailor ----------
+
+export interface TailorRequest {
+  jobDescription: string
+  resumeText: string
+  /** The skill ledger from the analysis (reused, no re-analysis) */
+  skills: SkillRow[]
+  /** report.resumeKeywordsToAdd from the analysis */
+  keywords: string[]
+}
+
+/** The resume reworded for one job. Every claim is checked against the resume in code. */
+export interface TailoredResume {
+  headline: string
+  summary: string
+  skills: string[]
+  experienceBullets: { original: string; rewritten: string; keywordsUsed: string[] }[]
+  keywordsAdded: string[]
+  /** Job keywords the resume cannot prove, so they were left out */
+  missingButNotAdded: string[]
+}
+
+export interface TailorResponse {
+  tailored: TailoredResume
+  usage: Usage
+  model: string
+  /** true = served from the server's cache, no tokens used this time */
+  cached: boolean
+}
+
 // ---------- Errors ----------
 
 /** Every API error has this shape: what went wrong + how to fix it. */

@@ -178,7 +178,7 @@ export default function App() {
           {reportState === 'error' && analyzeProblem && (
             <ErrorNote problem={analyzeProblem} title="The analysis did not finish" />
           )}
-          {reportState === 'done' && result && <Report result={result} onRunAgain={() => handleAnalyze(true)} />}
+          {reportState === 'done' && result && <Report result={result} onRunAgain={() => handleAnalyze(true)} resumeText={resume?.resumeText ?? ''} jobDescription={jobDescription} />}
           {reportState === 'empty' && <EmptyReport />}
         </section>
       </main>

@@ -165,6 +165,12 @@ Both modes use the **same deterministic tools** and the same report validation, 
 
 LLM output varies between runs, so treat these as typical numbers, not exact ones. On the smaller `openai/gpt-oss-20b`, Fast mode was about the same (2 calls, ~2,470 tokens). Agent mode sometimes needed extra reminders for malformed tool calls (up to 8 calls, ~11,800 tokens). Agent mode works best with the 120b model. Every analysis shows its own numbers under **How the agent decided**: mode, provider, model, LLM calls, input and output tokens, and time.
 
+## Tailor my resume
+
+After a report, **Tailor my resume for this job** (`POST /api/tailor`) makes ONE LLM call that reuses the skill ledger and `resumeKeywordsToAdd`, so the job is not analysed again.
+It only rewords and reorders what your resume already says: `cleanTailoredResume()` drops bullets not copied from the resume, rejects numbers the resume does not contain, and moves unproven keywords to "Not added (no proof)".
+You get before → after bullets with job keywords highlighted, plus Copy all and Download .txt. Results are cached by resume + job + model.
+
 ## Run it
 
 Requirements: Node.js 20+.

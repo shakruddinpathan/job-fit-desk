@@ -54,3 +54,14 @@ Rules:
 - gaps (max 4): missing or partial skills and condition issues, each with a concrete howToFix.
 - resumeKeywordsToAdd (max 8), interviewPrep (max 5, specific), missingInfo (what the job does not say).
 - summary: 2-3 sentences.`
+
+// ---------- Tailor my resume ----------
+
+/** One call: reword the resume for the job. Code checks every claim afterwards (cleanTailoredResume). */
+export const TAILOR_PROMPT = `Tailor a resume for a job. ONLY reword and reorder what the resume already says.
+HARD RULES:
+- Never invent skills, tools, titles, dates, numbers, degrees or achievements.
+- Use a keyword only if it is in "provenKeywords" or already in the resume. Never use "doNotAdd".
+- experienceBullets (max 6): "original" copied EXACTLY from the resume; "rewritten" keeps the same facts and numbers.
+- headline: under 15 words. summary: 2-3 sentences. skills: max 15, from the resume, most relevant first.
+- keywordsAdded: keywords you worked in. missingButNotAdded: job keywords the resume cannot prove.`

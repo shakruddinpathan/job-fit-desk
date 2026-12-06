@@ -1,5 +1,5 @@
 // All calls from the browser to our server live here.
-import type { AnalyzeRequest, AnalyzeResponse, ApiError, Provider, ResumeResponse } from './types'
+import type { AnalyzeRequest, AnalyzeResponse, ApiError, Provider, ResumeResponse, TailorRequest, TailorResponse } from './types'
 
 /** An error with a plain-words "how to fix it" hint from the server. */
 export class RequestError extends Error {
@@ -42,6 +42,14 @@ export function uploadResume(file: File): Promise<ResumeResponse> {
 
 export function analyzeJob(body: AnalyzeRequest): Promise<AnalyzeResponse> {
   return request<AnalyzeResponse>('/api/analyze', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
+
+export function tailorResume(body: TailorRequest): Promise<TailorResponse> {
+  return request<TailorResponse>('/api/tailor', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),

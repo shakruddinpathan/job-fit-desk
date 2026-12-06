@@ -6,16 +6,18 @@
 //   GET  /api/health   -> { ok, provider, model, setupProblem }
 //   POST /api/resume   -> upload a resume, get { resumeText, profile }
 //   POST /api/analyze  -> run the analysis (Fast or Agent mode), get the full report
+//   POST /api/tailor   -> reword the resume for the analysed job (one LLM call)
 import 'dotenv/config'
 import express, { type NextFunction, type Request, type Response } from 'express'
 import multer from 'multer'
 import { rateLimit } from 'express-rate-limit'
-import type { ApiError, Profile, ResumeResponse } from '../src/types.js'
+import type { ApiError, Profile, ResumeResponse, TailorResponse } from '../src/types.js'
 import { runAnalysis } from './analyze.js'
 import { sha256, TtlCache } from './cache.js'
 import { AppError, asRecord, getModelName, getProvider, setupProblem } from './llm.js'
 import { detectKind, extractResumeText, MAX_RESUME_BYTES, MAX_RESUME_CHARS, parseProfile } from './resume.js'
-import { cleanCandidate } from './validate.js'
+import { tailorResume } from './tailor.js'
+import { asStringArray, cleanCandidate, cleanSkillLedger } from './validate.js'
 
 const JOB_MIN_CHARS = 50
 const JOB_MAX_CHARS = 20_000
@@ -79,8 +81,8 @@ app.post('/api/resume', upload.single('resume'), async (req, res) => {
   res.json(body)
 })
 
-app.post('/api/analyze', async (req, res) => {
-  const body = asRecord(req.body as unknown)
+/** The job description and resume text from a request body, with the same size checks for every route. */
+function readJobAndResume(body: Record<string, unknown>) {
   // Keep line breaks: the job's structure (headings, bullet lists) helps the model
   const jobDescription = typeof body.jobDescription === 'string' ? body.jobDescription.trim() : ''
   const resumeText = typeof body.resumeText === 'string' ? body.resumeText.slice(0, MAX_RESUME_CHARS) : ''
@@ -91,6 +93,12 @@ app.post('/api/analyze', async (req, res) => {
     throw new AppError('The job description is too long.', `Keep it under ${JOB_MAX_CHARS.toLocaleString('en')} characters: remove the company boilerplate.`, 400)
   }
   if (resumeText.length < 100) throw new AppError('No resume was sent.', 'Upload your resume first (step 1).', 400)
+  return { jobDescription, resumeText }
+}
+
+app.post('/api/analyze', async (req, res) => {
+  const body = asRecord(req.body as unknown)
+  const { jobDescription, resumeText } = readJobAndResume(body)
 
   // Never trust the browser: clean the profile the same way as LLM output
   res.json(
@@ -102,6 +110,26 @@ app.post('/api/analyze', async (req, res) => {
       fresh: body.fresh === true,
     }),
   )
+})
+
+// Tailored resumes, keyed by a hash of resume + job + model: asking again costs 0 tokens
+const tailorCache = new TtlCache<Omit<TailorResponse, 'cached'>>(50)
+
+app.post('/api/tailor', async (req, res) => {
+  const body = asRecord(req.body as unknown)
+  const { jobDescription, resumeText } = readJobAndResume(body)
+  const key = sha256(`tailor:${getProvider()}:${getModelName()}:${resumeText}\n${jobDescription}`)
+  const hit = tailorCache.get(key)
+  if (hit) return void res.json({ ...hit, cached: true } satisfies TailorResponse)
+  // Reuse the analysis the browser already has (cleaned, never trusted)
+  const result = await tailorResume({
+    jobDescription,
+    resumeText,
+    skills: cleanSkillLedger(body.skills),
+    keywords: asStringArray(body.keywords, 15, 60),
+  })
+  tailorCache.set(key, result)
+  res.json({ ...result, cached: false } satisfies TailorResponse)
 })
 
 // Unknown /api routes get a JSON 404, not the React page
