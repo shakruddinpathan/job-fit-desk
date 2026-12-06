@@ -3,7 +3,7 @@
 //   - server/index.ts  -> a normal long-running server (local, Render): app.listen()
 //   - api/index.ts     -> a Vercel serverless function: Vercel calls the app per request
 // API keys stay on the server (never in the browser).
-//   GET  /api/health   -> { ok, provider, model }
+//   GET  /api/health   -> { ok, provider, model, setupProblem }
 //   POST /api/resume   -> upload a resume, get { resumeText, profile }
 //   POST /api/analyze  -> run the analysis (Fast or Agent mode), get the full report
 import 'dotenv/config'
@@ -13,7 +13,7 @@ import { rateLimit } from 'express-rate-limit'
 import type { ApiError, Profile, ResumeResponse } from '../src/types.js'
 import { runAnalysis } from './analyze.js'
 import { sha256, TtlCache } from './cache.js'
-import { AppError, asRecord, getModelName, getProvider } from './llm.js'
+import { AppError, asRecord, getModelName, getProvider, setupProblem } from './llm.js'
 import { detectKind, extractResumeText, MAX_RESUME_BYTES, MAX_RESUME_CHARS, parseProfile } from './resume.js'
 import { cleanCandidate } from './validate.js'
 
@@ -60,7 +60,13 @@ const upload = multer({
 const profileCache = new TtlCache<Profile>(50)
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, provider: getProvider(), model: getModelName() })
+  const problem = setupProblem()
+  res.json({
+    ok: true,
+    provider: getProvider(),
+    model: getModelName(),
+    setupProblem: problem ? { error: problem.message, hint: problem.hint } : null,
+  })
 })
 
 app.post('/api/resume', upload.single('resume'), async (req, res) => {

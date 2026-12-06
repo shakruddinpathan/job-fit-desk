@@ -23,7 +23,7 @@ Built with **React + TypeScript + Vite** and **Node.js + Express**.
 | Online demo | **Groq** (`openai/gpt-oss-120b`) | Free plan | Fast hosted open model, OpenAI-compatible API |
 | Online | **Claude** (Anthropic API) | Paid | Strongest reports |
 
-Pick one with `LLM_PROVIDER=ollama | groq | claude`.
+Pick one with `LLM_PROVIDER=ollama | groq | claude`. If `LLM_PROVIDER` is not set, the key you set decides: `GROQ_API_KEY` means Groq, `ANTHROPIC_API_KEY` means Claude, no key means Ollama.
 
 ## Architecture
 
@@ -242,8 +242,12 @@ Steps:
    | `GROQ_API_KEY` | your key from console.groq.com |
    | `GROQ_MODEL` | `openai/gpt-oss-120b` (best for Agent mode) or `openai/gpt-oss-20b` |
 
+   `GROQ_API_KEY` alone is enough: without `LLM_PROVIDER` the server picks Groq from the key. Environment variables only apply to **new** deployments, so after adding or changing one, go to **Deployments → ⋯ → Redeploy**.
+
 5. Click **Deploy**. Then open `https://<your-project>.vercel.app/api/health`. It should return `{"ok":true,"provider":"groq",...}`.
 6. Open the site, upload a resume, paste a job and run Fast mode.
+
+   If no key is set, the site shows a "No AI is set up on this server yet" banner with the fix instead of failing on upload.
 
 Good to know on Vercel:
 

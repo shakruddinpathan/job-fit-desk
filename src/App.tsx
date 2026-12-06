@@ -34,6 +34,7 @@ export default function App() {
   const [analyzeProblem, setAnalyzeProblem] = useState<Problem | null>(null)
 
   const [engine, setEngine] = useState<string | null>(null)
+  const [setupIssue, setSetupIssue] = useState<Problem | null>(null) // server has no AI configured
   const reportRef = useRef<HTMLElement>(null)
 
   // Remember the resume + profile between visits
@@ -44,7 +45,14 @@ export default function App() {
   // Show which AI is running (quietly ignore errors: it's only a label)
   useEffect(() => {
     getHealth()
-      .then((h) => setEngine(engineLabel(h.provider, h.model)))
+      .then((h) => {
+        if (h.setupProblem) {
+          setEngine('AI not set up')
+          setSetupIssue({ message: h.setupProblem.error, hint: h.setupProblem.hint })
+        } else {
+          setEngine(engineLabel(h.provider, h.model))
+        }
+      })
       .catch(() => setEngine(null))
   }, [])
 
@@ -115,6 +123,12 @@ export default function App() {
           {engine && <p className="masthead__engine">{engine}</p>}
         </div>
       </header>
+
+      {setupIssue && (
+        <div className="setup-banner">
+          <ErrorNote problem={setupIssue} />
+        </div>
+      )}
 
       <main className="desk">
         <div className="desk__intake">

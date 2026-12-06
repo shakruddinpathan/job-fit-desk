@@ -48,6 +48,13 @@ export function analyzeJob(body: AnalyzeRequest): Promise<AnalyzeResponse> {
   })
 }
 
-export function getHealth(): Promise<{ provider: Provider; model: string }> {
+export interface Health {
+  provider: Provider
+  model: string
+  /** A server setup mistake (e.g. no API key on Vercel), or null */
+  setupProblem: { error: string; hint?: string } | null
+}
+
+export function getHealth(): Promise<Health> {
   return request('/api/health', { method: 'GET' })
 }

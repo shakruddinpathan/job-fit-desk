@@ -95,14 +95,48 @@ function track(stats: LlmStats, usage: Usage): Usage {
 }
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** LLM_PROVIDER=ollama | claude | groq. Anything else (or unset) means Ollama, the local default. */
+/**
+ * LLM_PROVIDER=ollama | claude | groq. If it is not set, the provider is
+ * guessed from the API key that IS set (so on Vercel GROQ_API_KEY alone is
+ * enough). No key at all means Ollama, the local default.
+ */
 export function getProvider(): Provider {
   const p = process.env.LLM_PROVIDER?.trim().toLowerCase()
-  return p === 'claude' || p === 'groq' ? p : 'ollama'
+  if (p === 'claude' || p === 'groq' || p === 'ollama') return p
+  if (process.env.GROQ_API_KEY?.trim()) return 'groq'
+  if (process.env.ANTHROPIC_API_KEY?.trim()) return 'claude'
+  return 'ollama'
+}
+
+/** True on a hosting service (Vercel, Render), where a local Ollama can never exist. */
+const isHosted = (): boolean => Boolean(process.env.VERCEL || process.env.RENDER)
+
+/**
+ * A setup mistake we can spot before calling any AI, or null when all is fine.
+ * /api/health sends it to the page, so visitors see the fix right away.
+ */
+export function setupProblem(): AppError | null {
+  const provider = getProvider()
+  if (provider === 'groq' && !process.env.GROQ_API_KEY?.trim()) {
+    return new AppError('GROQ_API_KEY is not set on the server.', 'Add GROQ_API_KEY (get one at console.groq.com), then restart or redeploy.', 503)
+  }
+  if (provider === 'claude' && !process.env.ANTHROPIC_API_KEY?.trim()) {
+    return new AppError('ANTHROPIC_API_KEY is not set on the server.', 'Add ANTHROPIC_API_KEY, then restart or redeploy.', 503)
+  }
+  if (provider === 'ollama' && isHosted() && !process.env.OLLAMA_URL) {
+    return new AppError(
+      'No AI is set up on this server yet.',
+      'In the hosting dashboard (Vercel: Settings → Environment Variables) add GROQ_API_KEY, then redeploy.',
+      503,
+    )
+  }
+  return null
 }
 
 /** Create a client for ONE request (it keeps that request's stats). */
 export function getLlm(onNote: NoteFn = () => {}): LlmClient {
+  const problem = setupProblem()
+  if (problem) throw problem
   const provider = getProvider()
   if (provider === 'claude') return createClaude()
   if (provider === 'groq') return createGroq(onNote)
