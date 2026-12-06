@@ -11,13 +11,13 @@ interface Props {
 }
 
 const ACCEPT = '.pdf,.docx,.txt'
-const MAX_BYTES = 5 * 1024 * 1024
+const MAX_BYTES = 4 * 1024 * 1024 // same limit as the server (Vercel allows 4.5 MB per request)
 
 /** Quick check in the browser, so obvious mistakes fail instantly. The server checks again. */
 function checkFile(file: File): string | null {
   const ext = file.name.toLowerCase().split('.').pop() ?? ''
   if (!['pdf', 'docx', 'txt'].includes(ext)) return `"${file.name}" is not a PDF, DOCX or TXT file.`
-  if (file.size > MAX_BYTES) return 'The file is larger than 5 MB.'
+  if (file.size > MAX_BYTES) return 'The file is larger than 4 MB.'
   return null
 }
 
@@ -69,7 +69,7 @@ export default function ResumeUpload({ onFile, readingFile }: Props) {
           <path d="M8 31h22M8 37h14" stroke="currentColor" strokeWidth="2" />
         </svg>
         <p className="upload__title">Drop your resume here</p>
-        <p className="upload__hint">PDF, DOCX or TXT, up to 5 MB</p>
+        <p className="upload__hint">PDF, DOCX or TXT, up to 4 MB</p>
         <button className="btn btn--primary" type="button" onClick={() => inputRef.current?.click()}>
           Choose file
         </button>
@@ -87,7 +87,7 @@ export default function ResumeUpload({ onFile, readingFile }: Props) {
         />
       </div>
       <p className="upload__privacy">Your resume is only used to create this report and is not stored on the server.</p>
-      {localError && <ErrorNote problem={{ message: localError, hint: 'Upload a PDF, DOCX or TXT resume under 5 MB.' }} title="That file won't work" />}
+      {localError && <ErrorNote problem={{ message: localError, hint: 'Upload a PDF, DOCX or TXT resume under 4 MB.' }} title="That file won't work" />}
     </>
   )
 }

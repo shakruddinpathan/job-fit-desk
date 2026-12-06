@@ -6,14 +6,14 @@
 //
 // Compared with Agent mode the model does not choose tools; code runs them in a
 // fixed order. Fewer calls and much less re-sent context = far fewer tokens.
-import type { CandidateProfile, ConditionsResult, TraceStep } from '../src/types.ts'
-import type { JsonSchema, LlmClient } from './llm.ts'
-import { JOB_FACTS_PROMPT, REPORT_PROMPT } from './prompt.ts'
-import { isEmptyReport, REPORT_SCHEMA, type RunResult } from './report.ts'
-import { compareSkills, findResumeEvidence, LLM_LIMITS, type CompareSkillsResult } from './skills.ts'
-import { checkJobConditions } from './tools.ts'
-import { asBoolean, asNumber, asString, asStringArray, cleanReport } from './validate.ts'
-import { asRecord } from './llm.ts'
+import type { CandidateProfile, ConditionsResult, TraceStep } from '../src/types.js'
+import type { JsonSchema, LlmClient } from './llm.js'
+import { JOB_FACTS_PROMPT, REPORT_PROMPT } from './prompt.js'
+import { isEmptyReport, REPORT_SCHEMA, type RunResult } from './report.js'
+import { compareSkills, findResumeEvidence, LLM_LIMITS, type CompareSkillsResult } from './skills.js'
+import { checkJobConditions } from './tools.js'
+import { asBoolean, asNumber, asString, asStringArray, cleanReport } from './validate.js'
+import { asRecord } from './llm.js'
 
 // ---------- Call 1: job facts ----------
 

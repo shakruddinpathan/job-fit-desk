@@ -1,6 +1,6 @@
 # Job fit desk
 
-> **Live demo:** _coming soon — add your Render URL here_ · **Demo video:** _add a GIF or video link here_
+> **Live demo:** _coming soon — add your Vercel (or Render) URL here_ · **Demo video:** _add a GIF or video link here_
 
 Upload your resume, paste a job description, and an AI agent tells you whether to apply. It goes beyond a verdict: every skill the job asks for is checked against your resume, and the exact resume line that proves it is marked with a yellow highlighter.
 
@@ -61,8 +61,11 @@ Pick one with `LLM_PROVIDER=ollama | groq | claude`.
 ### Project structure
 
 ```
+api/
+  index.ts      Vercel serverless function: exports the Express app
 server/
-  index.ts      Express app: API routes, rate limit, serves the built UI, one error handler
+  app.ts        The Express app: API routes, rate limit, one error handler (exported, not started)
+  index.ts      Long-running server (local, Render): serves the built UI + app.listen()
   llm.ts        Provider layer: chat() and extractJson() for Ollama, Groq and Claude,
                 output cap, usage counting, Groq 429 retry
   analyze.ts    One analysis: clean job text, cache, run Fast or Agent, finish the report
@@ -116,11 +119,11 @@ Safety nets, from mild to strong:
   - **Ollama**: `/api/chat` with `role: "tool"` + `tool_name`; structured output via `format: <JSON schema>`; `temperature: 0`, `num_ctx: 16384`.
   - **Groq**: OpenAI-compatible chat completions over plain `fetch` (no SDK). Tool `arguments` arrive as a JSON *string* and are parsed safely (bad JSON becomes `{}`). The assistant turn is re-sent with its `tool_calls` before the `role: "tool"` results. The `reasoning` field is ignored. If Groq rejects a malformed tool call (`tool_use_failed`), the loop treats it as "no tool call", so the nudge and fallback still apply.
 - **No global state.** Tools are created per request with that request's profile and resume, so concurrent users never mix data.
-- **Never trust input.** The profile from the browser goes through the same validators as LLM output. Uploads are capped at 5 MB, kept in memory, and limited to PDF/DOCX/TXT.
+- **Never trust input.** The profile from the browser goes through the same validators as LLM output. Uploads are capped at 4 MB (under Vercel's 4.5 MB request limit), kept in memory, and limited to PDF/DOCX/TXT.
 - **Nothing personal in the repo.** The profile comes from the uploaded resume. Preferences have neutral defaults and are editable in the UI.
 - **Safe public demo.**
-  - Rate limit: 20 API calls per 10 minutes per IP. `trust proxy` is set so it works behind Render's proxy, and the health check is excluded.
-  - Size limits: JSON bodies up to 100 KB, job descriptions 50–20,000 characters, uploads up to 5 MB.
+  - Rate limit: 20 API calls per 10 minutes per IP. `trust proxy` is set so it works behind Render's or Vercel's proxy, and the health check is excluded.
+  - Size limits: JSON bodies up to 100 KB, job descriptions 50–20,000 characters, uploads up to 4 MB.
   - Uploads are never written to disk, request bodies are never logged, and API keys come only from environment variables.
 - **One service.** In production Express serves the built React app from `dist/` and returns `index.html` for every non-`/api` route. The UI calls relative `/api/...` URLs, so there is no CORS and no separate API URL. In development the Vite proxy does the same job.
 - **Errors with a fix.** Every API error is `{ error, hint }`, e.g. *"Could not reach Ollama" → "Open the Ollama app and try again"*, or *"Model not downloaded" → "Run: ollama pull qwen2.5:7b"*.
@@ -218,6 +221,37 @@ Open http://localhost:3001: one server for both the UI and the API. http://local
 | `npm start` | Production server: API + built UI on `PORT` (default 3001) |
 | `npm run lint` | Lint with oxlint |
 
+## Deploy on Vercel (recommended)
+
+The same repo runs on Vercel with no code changes:
+
+- **The React app** is built with `npm run build` and served from Vercel's CDN (`dist/`).
+- **The API** is one serverless function, [`api/index.ts`](api/index.ts). It exports the same Express app that `npm start` runs, so every route, limit and error message is the same.
+- [`vercel.json`](vercel.json) sends `/api/*` to that function and every other URL to `index.html`.
+
+Steps:
+
+1. **Push the repo to GitHub.** Check that `.env` is **not** committed: `git ls-files .env` must print nothing.
+2. On [vercel.com](https://vercel.com): **Add New → Project**, then import your GitHub repo.
+3. Leave the build settings alone: `vercel.json` already sets the framework (Vite), the build command (`npm run build`) and the output directory (`dist`).
+4. **Environment variables** (Project → Settings → Environment Variables):
+
+   | Key | Value |
+   |---|---|
+   | `LLM_PROVIDER` | `groq` |
+   | `GROQ_API_KEY` | your key from console.groq.com |
+   | `GROQ_MODEL` | `openai/gpt-oss-120b` (best for Agent mode) or `openai/gpt-oss-20b` |
+
+5. Click **Deploy**. Then open `https://<your-project>.vercel.app/api/health`. It should return `{"ok":true,"provider":"groq",...}`.
+6. Open the site, upload a resume, paste a job and run Fast mode.
+
+Good to know on Vercel:
+
+- **Uploads are capped at 4 MB**, because Vercel rejects request bodies over 4.5 MB.
+- **Each request may run for up to 60 s** (`maxDuration` in `vercel.json`). Fast mode takes about 2–5 s and Agent mode about 5–35 s. On a paid plan you can raise the limit.
+- **The cache and the rate limit live in memory.** Serverless instances are reused while they're warm, so both work, but each instance keeps its own copy and a cold start empties it. For a shared cache and limit, use a store like Upstash Redis (see Roadmap).
+- To test locally the way Vercel runs it, install the Vercel CLI and run `vercel dev`. Normal development stays `npm run dev`.
+
 ## Deploy on Render
 
 Ollama can't run on free hosting, so the online version uses **Groq**. The code is the same; only the environment variables differ.
@@ -246,7 +280,7 @@ Add the live URL and a demo video/GIF at the top of this README once it's up.
 ## Roadmap
 
 - [ ] **Evals.** A folder of saved job descriptions with expected verdicts and skills; a script that runs the agent on each one and reports accuracy per provider and model.
-- [ ] **Persistent cache** (e.g. Redis or SQLite) so saved results survive restarts and are shared across instances.
+- [ ] **Persistent cache and rate limit** (e.g. Upstash Redis or SQLite) so saved results survive restarts and are shared across instances.
 - [ ] **Stream the trace live.** Send agent steps over Server-Sent Events so the progress view shows real tool calls as they happen instead of estimated stages.
 - [ ] Unit tests for `skills.ts`, `validate.ts` and the condition rules.
 - [ ] Compare several jobs side by side.

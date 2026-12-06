@@ -1,10 +1,10 @@
 // Report logic shared by both modes (Fast and Agent).
 // Everything here is plain code: the parts of the report that must be
 // reliable never depend on the LLM.
-import type { CandidateProfile, ConditionsResult, Report, SkillRow } from '../src/types.ts'
-import type { JsonSchema } from './llm.ts'
-import { findResumeEvidence, skillsMatch, type CompareSkillsResult } from './skills.ts'
-import { verdictFromScore } from './validate.ts'
+import type { CandidateProfile, ConditionsResult, Report, SkillRow } from '../src/types.js'
+import type { JsonSchema } from './llm.js'
+import { findResumeEvidence, skillsMatch, type CompareSkillsResult } from './skills.js'
+import { verdictFromScore } from './validate.js'
 
 /** What each mode (Fast or Agent) hands back; analyze.ts turns it into the API response. */
 export interface RunResult {

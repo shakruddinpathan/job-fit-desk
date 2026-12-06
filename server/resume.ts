@@ -1,11 +1,11 @@
 // Resume upload: file -> plain text -> structured profile (via the LLM).
 import { extractText } from 'unpdf'
 import mammoth from 'mammoth'
-import type { Profile } from '../src/types.ts'
-import { AppError, getLlm, type JsonSchema } from './llm.ts'
-import { cleanProfile } from './validate.ts'
+import type { Profile } from '../src/types.js'
+import { AppError, getLlm, type JsonSchema } from './llm.js'
+import { cleanProfile } from './validate.js'
 
-export const MAX_RESUME_BYTES = 5 * 1024 * 1024 // 5 MB
+export const MAX_RESUME_BYTES = 4 * 1024 * 1024 // 4 MB: under Vercel's 4.5 MB request limit
 /** Longest resume text we keep (about 15 pages). Keeps /api/analyze requests under the 100 KB body limit. */
 export const MAX_RESUME_CHARS = 40_000
 /** Enough for a long resume, while leaving room in a 16k-token context. */

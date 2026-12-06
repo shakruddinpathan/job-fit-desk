@@ -2,13 +2,13 @@
 // 1. Clean the job description (both modes).
 // 2. Return a cached result if we answered the same question before: 0 tokens.
 // 3. Otherwise run Fast mode or Agent mode, then finish the report in code.
-import type { AnalyzeRequest, AnalyzeResponse, TraceStep } from '../src/types.ts'
-import { runAgentLoop } from './agent.ts'
-import { sha256, TtlCache } from './cache.ts'
-import { runFastPipeline } from './fast.ts'
-import { cleanJobDescription } from './jobText.ts'
-import { getLlm } from './llm.ts'
-import { alignGapsWithSkills, buildSkillLedger, fallbackReport } from './report.ts'
+import type { AnalyzeRequest, AnalyzeResponse, TraceStep } from '../src/types.js'
+import { runAgentLoop } from './agent.js'
+import { sha256, TtlCache } from './cache.js'
+import { runFastPipeline } from './fast.js'
+import { cleanJobDescription } from './jobText.js'
+import { getLlm } from './llm.js'
+import { alignGapsWithSkills, buildSkillLedger, fallbackReport } from './report.js'
 
 // Last 50 results, each kept for 24 hours
 const resultCache = new TtlCache<AnalyzeResponse>(50)

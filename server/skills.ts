@@ -1,6 +1,6 @@
 // Deterministic skill logic: name normalisation, matching and resume evidence.
 // No LLM here. Same input -> same output, so the results are reliable and testable.
-import type { Profile, SkillStatus } from '../src/types.ts'
+import type { Profile, SkillStatus } from '../src/types.js'
 
 // Different names for the same skill. The first entry is the canonical one.
 const SYNONYMS: string[][] = [

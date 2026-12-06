@@ -3,11 +3,11 @@
 //
 // createTools() is called once per request with that request's profile and
 // resume, so there is no global state and two users can never mix data.
-import type { CandidateProfile, ConditionsResult } from '../src/types.ts'
-import type { ToolDef } from './llm.ts'
-import { compareSkills, findResumeEvidence, LLM_LIMITS, type CompareSkillsResult } from './skills.ts'
-import { REPORT_SCHEMA } from './report.ts'
-import { asBoolean, asNumber, asString, asStringArray } from './validate.ts'
+import type { CandidateProfile, ConditionsResult } from '../src/types.js'
+import type { ToolDef } from './llm.js'
+import { compareSkills, findResumeEvidence, LLM_LIMITS, type CompareSkillsResult } from './skills.js'
+import { REPORT_SCHEMA } from './report.js'
+import { asBoolean, asNumber, asString, asStringArray } from './validate.js'
 
 export const SUBMIT_REPORT = 'submit_report'
 

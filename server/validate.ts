@@ -1,10 +1,10 @@
 // Turns untrusted input (LLM output or the request body) into clean, typed data.
 // Every function here accepts `unknown` and NEVER throws: bad values become
 // sensible defaults. This is what keeps a small local model from crashing the app.
-import { DEFAULT_PREFERENCES } from '../src/types.ts'
-import type { CandidateProfile, Preferences, Profile, Report, Severity, Verdict } from '../src/types.ts'
-import { asRecord } from './llm.ts'
-import { skillKey } from './skills.ts'
+import { DEFAULT_PREFERENCES } from '../src/types.js'
+import type { CandidateProfile, Preferences, Profile, Report, Severity, Verdict } from '../src/types.js'
+import { asRecord } from './llm.js'
+import { skillKey } from './skills.js'
 
 // ---------- Small primitives ----------
 

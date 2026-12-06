@@ -1,4 +1,14 @@
 {
+  // Solution file: `tsc -b` checks the two projects below.
+  // The compilerOptions here are not used by `tsc -b`; Vercel reads them when it
+  // compiles api/index.ts (and the server files it imports) into ES modules.
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "esModuleInterop": true,
+    "skipLibCheck": true
+  },
   "files": [],
   "references": [
     { "path": "./tsconfig.app.json" },

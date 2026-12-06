@@ -8,7 +8,7 @@
 // the Ollama /api/chat API, or Groq's OpenAI-compatible API.
 // Switching provider = one env var (LLM_PROVIDER). The agent never sees the difference.
 import Anthropic from '@anthropic-ai/sdk'
-import type { Provider, Usage } from '../src/types.ts'
+import type { Provider, Usage } from '../src/types.js'
 
 // ---------- Neutral types ----------
 

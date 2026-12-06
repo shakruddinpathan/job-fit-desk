@@ -8,13 +8,13 @@
 // - the resume is never in the prompt; the model only sees it through tool results
 // - tool results are compact and cut to MAX_TOOL_RESULT_CHARS
 // - a short system prompt, MAX_STEPS = 8, and an output cap per call (llm.ts)
-import type { CandidateProfile, Report, TraceStep } from '../src/types.ts'
-import type { ChatMessage, LlmClient } from './llm.ts'
-import { MAX_NUDGES, MAX_STEPS, MAX_TOOL_RESULT_CHARS, NUDGE, SYSTEM_PROMPT, userMessage } from './prompt.ts'
-import type { RunResult } from './report.ts'
-import { truncate } from './skills.ts'
-import { createTools, SUBMIT_REPORT } from './tools.ts'
-import { cleanReport } from './validate.ts'
+import type { CandidateProfile, Report, TraceStep } from '../src/types.js'
+import type { ChatMessage, LlmClient } from './llm.js'
+import { MAX_NUDGES, MAX_STEPS, MAX_TOOL_RESULT_CHARS, NUDGE, SYSTEM_PROMPT, userMessage } from './prompt.js'
+import type { RunResult } from './report.js'
+import { truncate } from './skills.js'
+import { createTools, SUBMIT_REPORT } from './tools.js'
+import { cleanReport } from './validate.js'
 
 interface AgentContext {
   jobDescription: string // already cleaned and capped
