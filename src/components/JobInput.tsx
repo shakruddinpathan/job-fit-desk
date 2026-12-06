@@ -3,8 +3,8 @@ import type { AnalysisMode } from '../types'
 import './JobInput.css'
 
 const MODES: { value: AnalysisMode; label: string; hint: string }[] = [
-  { value: 'fast', label: 'Fast', hint: '2 AI calls, the rest is code. Cheapest.' },
-  { value: 'agent', label: 'Agent', hint: 'The AI plans and picks its own tools. More calls and tokens.' },
+  { value: 'fast', label: 'Quick check (≈3 s)', hint: '2 AI calls, the rest is plain code. Cheapest and fastest.' },
+  { value: 'agent', label: 'Deep check: AI plans its own steps (≈10–30 s)', hint: 'The AI agent decides which tools to run and in what order. More calls and tokens.' },
 ]
 
 interface Props {
@@ -63,7 +63,7 @@ export default function JobInput({ value, onChange, onSubmit, busy, mode, onMode
         {status}
       </p>
       <fieldset className="mode">
-        <legend className="mode__legend">Analysis mode</legend>
+        <legend className="mode__legend">How deep should it look?</legend>
         <div className="mode__options">
           {MODES.map((m) => (
             <label key={m.value} className="mode__option">
@@ -74,8 +74,14 @@ export default function JobInput({ value, onChange, onSubmit, busy, mode, onMode
         </div>
         <p className="mode__hint">{MODES.find((m) => m.value === mode)?.hint}</p>
       </fieldset>
-      <button className="btn btn--primary btn--block job__submit" type="submit" disabled={disabled}>
-        {busy ? 'Analysing…' : 'Analyse this job'}
+      <button className="btn btn--primary btn--block job__submit cta-sticky" type="submit" disabled={disabled}>
+        {busy ? (
+          <>
+            <span className="spinner" aria-hidden="true" /> Analysing…
+          </>
+        ) : (
+          'Analyse this job'
+        )}
       </button>
     </form>
   )

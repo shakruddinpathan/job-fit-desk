@@ -1,4 +1,4 @@
-/* "Tailor my resume" section under the report */
+/* Tailored CV: full resume edited in place, with animated changes */
 .tailor {
   display: grid;
   gap: var(--s2, 0.75rem);
@@ -13,34 +13,144 @@
 }
 .tailor__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
-.tailor__headline {
-  font-weight: 600;
-}
-.tailor__bullets {
-  display: grid;
-  gap: 0.75rem;
-  padding-left: 1.25rem;
-}
-.tailor__bullet p {
-  margin: 0.15rem 0;
-}
-.tailor__before {
-  opacity: 0.65;
-  text-decoration: line-through;
-  text-decoration-thickness: 1px;
-}
-.tailor__label {
-  font-size: 0.75em;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-right: 0.35rem;
-  text-decoration: none;
-  display: inline-block;
+@media (max-width: 640px) {
+  .tailor__actions .btn {
+    flex: 1 1 auto;
+  }
 }
 .tailor__lists {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
   gap: 1rem;
+}
+
+/* The A4 paper: same template + CSS as the PDF (scoped .resume-paper rules come from resumeTemplate.ts) */
+.resume-stage {
+  overflow: hidden; /* zoom shrinks the paper on narrow screens: no horizontal scroll */
+  padding: 4px 0 12px;
+}
+.resume-stage .resume-paper {
+  box-sizing: border-box;
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 14mm 16mm; /* = the @page margins */
+  background: #fff;
+  border-radius: 2px;
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.12),
+    0 12px 32px rgb(0 0 0 / 0.12);
+  text-align: left;
+}
+
+/* ---------- Change markers (preview only) ---------- */
+.rp {
+  color: inherit;
+  cursor: pointer;
+  border-radius: 2px;
+}
+.rp:focus-visible {
+  outline: 2px solid #1f6feb;
+  outline-offset: 1px;
+}
+/* Edited: yellow highlighter */
+.rp-edit {
+  background: linear-gradient(#fff3a3, #fff3a3) no-repeat 0 0 / 100% 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.rp-kw {
+  text-decoration: underline 1.5px #c9a400;
+  text-underline-offset: 2px;
+}
+/* Removed: struck through and greyed */
+.rp-del {
+  color: #9a9a9a;
+  text-decoration: none;
+  background: linear-gradient(#9a9a9a, #9a9a9a) no-repeat 0 55% / 100% 1.5px;
+}
+/* Undone / restored: back to normal, dotted underline so it can be found again */
+.rp-undone {
+  text-decoration: underline dotted #888;
+  text-underline-offset: 2px;
+}
+.tailor__legend .rp {
+  cursor: default;
+  padding: 0 0.2em;
+}
+
+/* Animations: the paper fades in, then each change plays (--d = its delay) */
+.rp-anim {
+  animation: tl-fade-in 0.3s ease-out both;
+}
+.rp-anim .rp-edit {
+  animation: tl-sweep 0.45s ease-out var(--d, 0ms) both;
+}
+.rp-anim .rp-del {
+  animation:
+    tl-strike 0.35s ease-out var(--d, 0ms) both,
+    tl-grey 0.3s ease-out calc(var(--d, 0ms) + 0.3s) both;
+}
+.rp-pop {
+  animation: tl-pop 0.35s ease-out;
+}
+
+@keyframes tl-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tl-sweep {
+  from {
+    background-size: 0% 100%;
+  }
+}
+@keyframes tl-strike {
+  from {
+    background-size: 0% 1.5px;
+  }
+}
+@keyframes tl-grey {
+  from {
+    color: #111;
+  }
+}
+@keyframes tl-pop {
+  from {
+    opacity: 0.3;
+  }
+}
+
+/* Loading skeleton */
+.tailor__skeleton {
+  display: grid;
+  gap: var(--s2);
+}
+.tailor__skeleton span {
+  height: 0.9em;
+  border-radius: 4px;
+  background: var(--surface-sunken);
+  animation: tl-pulse 1.2s ease-in-out infinite alternate;
+}
+.tailor__skeleton span:nth-child(2) {
+  width: 80%;
+}
+.tailor__skeleton span:nth-child(3) {
+  width: 60%;
+}
+@keyframes tl-pulse {
+  to {
+    opacity: 0.4;
+  }
+}
+
+/* Reduced motion: no animation, just the final state with simple highlights */
+@media (prefers-reduced-motion: reduce) {
+  .tailor *,
+  .tailor *::after {
+    animation: none !important;
+  }
 }

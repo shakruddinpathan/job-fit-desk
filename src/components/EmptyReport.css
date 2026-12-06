@@ -5,6 +5,8 @@
   border: 1.5px dashed var(--line-strong);
   border-radius: var(--radius-lg);
   max-width: 640px;
+  background: var(--surface);
+  animation: rise 0.3s var(--ease) both;
 }
 .empty__title {
   font-family: var(--font-display);
@@ -34,4 +36,13 @@
 .empty__line {
   grid-column: 1 / -1;
   font-size: var(--text-sm);
+}
+.empty__next {
+  padding: var(--s2) var(--s3);
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+  font-size: var(--text-sm);
+}
+.empty__sample-btn {
+  justify-self: start;
 }

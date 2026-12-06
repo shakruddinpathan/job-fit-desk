@@ -46,3 +46,25 @@ export function clearResume(): void {
     // ignore
   }
 }
+
+// ---- Theme: 'system' follows the OS setting (default) ----
+export type Theme = 'light' | 'dark' | 'system'
+const THEME_KEY = 'job-fit-agent:theme'
+
+export function loadTheme(): Theme {
+  try {
+    const t = localStorage.getItem(THEME_KEY)
+    return t === 'light' || t === 'dark' ? t : 'system'
+  } catch {
+    return 'system'
+  }
+}
+
+export function saveTheme(theme: Theme): void {
+  try {
+    if (theme === 'system') localStorage.removeItem(THEME_KEY)
+    else localStorage.setItem(THEME_KEY, theme)
+  } catch {
+    // ignore
+  }
+}

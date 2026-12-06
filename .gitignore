@@ -28,3 +28,6 @@ dist-ssr
 # Vercel CLI project link
 .vercel
 .env*
+
+# npm run pdf:check output
+pdf-check

@@ -42,7 +42,9 @@ export default function ResumeUpload({ onFile, readingFile }: Props) {
   if (readingFile) {
     return (
       <div className="upload upload--reading" role="status">
-        <p className="upload__title">Reading your resume…</p>
+        <p className="upload__title">
+          <span className="spinner" aria-hidden="true" /> Reading your resume…
+        </p>
         <p className="upload__hint">{readingFile}. Pulling out your skills and experience. This takes a few seconds.</p>
         <div className="upload__progress" aria-hidden="true">
           <span />
@@ -68,8 +70,8 @@ export default function ResumeUpload({ onFile, readingFile }: Props) {
           <rect x="8" y="20" width="22" height="5" rx="1" className="upload__icon-mark" />
           <path d="M8 31h22M8 37h14" stroke="currentColor" strokeWidth="2" />
         </svg>
-        <p className="upload__title">Drop your resume here</p>
-        <p className="upload__hint">PDF, DOCX or TXT, up to 4 MB</p>
+        <p className="upload__title">{dragging ? 'Release to upload' : 'Drop your resume here'}</p>
+        <p className="upload__hint">PDF, DOCX or TXT, up to 4 MB. Or choose a file:</p>
         <button className="btn btn--primary" type="button" onClick={() => inputRef.current?.click()}>
           Choose file
         </button>

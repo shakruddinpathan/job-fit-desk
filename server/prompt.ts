@@ -57,11 +57,14 @@ Rules:
 
 // ---------- Tailor my resume ----------
 
-/** One call: reword the resume for the job. Code checks every claim afterwards (cleanTailoredResume). */
-export const TAILOR_PROMPT = `Tailor a resume for a job. ONLY reword and reorder what the resume already says.
-HARD RULES:
-- Never invent skills, tools, titles, dates, numbers, degrees or achievements.
+/** One call: return the FULL resume, editing only lines the job needs. Code checks every line afterwards. */
+export const TAILOR_PROMPT = `Tailor a resume for a job by editing it IN PLACE. Return EVERY line of the resume, in the same order.
+- sections: one per resume heading; "title" copied exactly from the heading line ("" for the top block: name, contact). Do not repeat the heading inside "lines".
+- Each line: "original" copied EXACTLY from the resume, and a "status":
+  - "unchanged" (most lines): leave "text" empty.
+  - "edited": "text" rewords the line for this job, same facts and numbers.
+  - "removed": only for lines clearly irrelevant to this job; leave "text" empty.
+- Edited bullets: one idea each, start with a strong past-tense verb (Built, Reduced, Led), at most ~25 words.
+- Edit only what this job needs. Never invent skills, tools, titles, dates, numbers, degrees or achievements.
 - Use a keyword only if it is in "provenKeywords" or already in the resume. Never use "doNotAdd".
-- experienceBullets (max 6): "original" copied EXACTLY from the resume; "rewritten" keeps the same facts and numbers.
-- headline: under 15 words. summary: 2-3 sentences. skills: max 15, from the resume, most relevant first.
-- keywordsAdded: keywords you worked in. missingButNotAdded: job keywords the resume cannot prove.`
+- keywordsUsed: job keywords newly added to that line. keywordsAdded: all of them. missingButNotAdded: job keywords the resume cannot prove.`

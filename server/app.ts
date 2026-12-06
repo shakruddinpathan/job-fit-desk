@@ -7,6 +7,7 @@
 //   POST /api/resume   -> upload a resume, get { resumeText, profile }
 //   POST /api/analyze  -> run the analysis (Fast or Agent mode), get the full report
 //   POST /api/tailor   -> reword the resume for the analysed job (one LLM call)
+//   POST /api/resume-pdf -> the final tailored CV as an A4 PDF (headless Chrome)
 import 'dotenv/config'
 import express, { type NextFunction, type Request, type Response } from 'express'
 import multer from 'multer'
@@ -17,6 +18,8 @@ import { sha256, TtlCache } from './cache.js'
 import { AppError, asRecord, getModelName, getProvider, setupProblem } from './llm.js'
 import { detectKind, extractResumeText, MAX_RESUME_BYTES, MAX_RESUME_CHARS, parseProfile } from './resume.js'
 import { tailorResume } from './tailor.js'
+import { htmlToPdf } from './pdf.js'
+import { parseCv, resumeDocument, type CvSection } from '../src/resumeTemplate.js'
 import { asStringArray, cleanCandidate, cleanSkillLedger } from './validate.js'
 
 const JOB_MIN_CHARS = 50
@@ -118,7 +121,7 @@ const tailorCache = new TtlCache<Omit<TailorResponse, 'cached'>>(50)
 app.post('/api/tailor', async (req, res) => {
   const body = asRecord(req.body as unknown)
   const { jobDescription, resumeText } = readJobAndResume(body)
-  const key = sha256(`tailor:${getProvider()}:${getModelName()}:${resumeText}\n${jobDescription}`)
+  const key = sha256(`tailor3:${getProvider()}:${getModelName()}:${resumeText}\n${jobDescription}`)
   const hit = tailorCache.get(key)
   if (hit) return void res.json({ ...hit, cached: true } satisfies TailorResponse)
   // Reuse the analysis the browser already has (cleaned, never trusted)
@@ -130,6 +133,36 @@ app.post('/api/tailor', async (req, res) => {
   })
   tailorCache.set(key, result)
   res.json({ ...result, cached: false } satisfies TailorResponse)
+})
+
+/** The CV sent for the PDF: [{ title, lines: string[] }], size-checked. */
+function readCvSections(raw: unknown): CvSection[] {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > 30) {
+    throw new AppError('No CV was sent.', 'Tailor your CV first, then download it.', 400)
+  }
+  let chars = 0
+  const sections = raw.map((item) => {
+    const s = asRecord(item)
+    const title = typeof s.title === 'string' ? s.title.slice(0, 100) : ''
+    const lines = Array.isArray(s.lines) ? s.lines.filter((l): l is string => typeof l === 'string').slice(0, 100) : []
+    chars += title.length + lines.reduce((n, l) => n + l.length, 0)
+    return { title, lines: lines.map((text) => ({ text: text.slice(0, 1000) })) }
+  })
+  if (chars > MAX_RESUME_CHARS) throw new AppError('The CV is too long for a PDF.', 'Remove some lines and try again.', 413)
+  return sections
+}
+
+app.post('/api/resume-pdf', async (req, res) => {
+  const sections = readCvSections(asRecord(req.body as unknown).sections)
+  const cv = parseCv(sections) // typed + normalised, same as the preview
+  const pdf = await htmlToPdf(resumeDocument(cv))
+  // "<Name> Resume.pdf"
+  const name = cv.name?.text ?? ''
+  const safe = name.replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, 60)
+  const file = `${safe || 'Tailored'} Resume.pdf`
+  res.setHeader('Content-Type', 'application/pdf')
+  res.setHeader('Content-Disposition', `attachment; filename="${file.replace(/[^\x20-\x7e]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(file)}`)
+  res.send(Buffer.from(pdf))
 })
 
 // Unknown /api routes get a JSON 404, not the React page

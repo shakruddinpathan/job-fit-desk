@@ -64,7 +64,8 @@ export interface LlmClient {
    * odd values, so the result always goes through `clean`, which turns
    * unknown input into a valid T (it never throws).
    */
-  extractJson<T>(system: string, text: string, schema: JsonSchema, clean: (raw: unknown) => T): Promise<T>
+  /** maxTokens: optional larger output cap (e.g. a full tailored resume) */
+  extractJson<T>(system: string, text: string, schema: JsonSchema, clean: (raw: unknown) => T, maxTokens?: number): Promise<T>
 }
 
 /** An error with a plain-words fix the UI can show to the user. */
@@ -252,11 +253,11 @@ function createClaude(): LlmClient {
     },
 
     // Structured output via a forced tool call: the tool's input IS our JSON.
-    async extractJson(system, text, schema, clean) {
+    async extractJson(system, text, schema, clean, maxTokens = MAX_OUTPUT_TOKENS) {
       const tool: ToolDef = { name: 'save_result', description: 'Save the extracted data.', parameters: schema }
       const res = await call({
         model,
-        max_tokens: MAX_OUTPUT_TOKENS,
+        max_tokens: maxTokens,
         system,
         messages: [{ role: 'user', content: text }],
         tools: [toClaudeTool(tool)],
@@ -356,13 +357,14 @@ function createOllama(): LlmClient {
     },
 
     // Structured output: `format` makes Ollama constrain its output to the schema.
-    async extractJson(system, text, schema, clean) {
+    async extractJson(system, text, schema, clean, maxTokens = MAX_OUTPUT_TOKENS) {
       const res = await call({
         messages: [
           { role: 'system', content: system },
           { role: 'user', content: text },
         ],
         format: schema,
+        options: { ...options, num_predict: maxTokens },
       })
       toUsage(res)
       return clean(parseJsonLoose(res.message?.content ?? ''))
@@ -500,7 +502,7 @@ function createGroq(onNote: NoteFn): LlmClient {
     },
 
     // Structured output via a forced tool call named "save": its arguments ARE our JSON
-    async extractJson(system, text, schema, clean) {
+    async extractJson(system, text, schema, clean, maxTokens = MAX_OUTPUT_TOKENS) {
       const res = await call({
         messages: [
           { role: 'system', content: system },
@@ -508,6 +510,7 @@ function createGroq(onNote: NoteFn): LlmClient {
         ],
         tools: [toGroqTool({ name: 'save', description: 'Save the extracted data.', parameters: schema })],
         tool_choice: { type: 'function', function: { name: 'save' } },
+        max_completion_tokens: maxTokens,
       })
       if (res === 'tool_use_failed') return clean({}) // never crash: the user can fill in the profile by hand
       const call0 = res.choices?.[0]?.message?.tool_calls?.[0]

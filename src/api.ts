@@ -66,3 +66,24 @@ export interface Health {
 export function getHealth(): Promise<Health> {
   return request('/api/health', { method: 'GET' })
 }
+
+/** POST the final CV, get the PDF back and save it as "<Name> Resume.pdf". */
+export async function downloadResumePdf(sections: { title: string; lines: string[] }[]): Promise<void> {
+  let res: Response
+  try {
+    res = await fetch('/api/resume-pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sections }) })
+  } catch {
+    throw new RequestError('Could not reach the server.', 'Check your connection and try again.')
+  }
+  if (!res.ok) {
+    const err = ((await res.json().catch(() => null)) ?? {}) as Partial<ApiError>
+    throw new RequestError(err.error ?? `The server answered with status ${res.status}.`, err.hint ?? 'Try again in a moment.')
+  }
+  const match = /filename\*=UTF-8''([^;]+)/.exec(res.headers.get('Content-Disposition') ?? '')
+  const url = URL.createObjectURL(await res.blob())
+  const a = Object.assign(document.createElement('a'), { href: url, download: match ? decodeURIComponent(match[1]) : 'Resume.pdf' })
+  document.body.append(a)
+  a.click() // works on mobile too (iOS Safari opens/saves the PDF)
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}

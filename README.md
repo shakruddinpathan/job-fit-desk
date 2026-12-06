@@ -130,7 +130,17 @@ Safety nets, from mild to strong:
 
 ### UI
 
-The concept is *a recruiter's desk*: the report is a sheet of paper that a reviewer has marked up with a yellow highlighter. The palette is cool grey and ink. The only warm colour is the highlighter, and it is used only for real resume evidence. Status is never shown by colour alone: matched = solid bar, partial = hatched bar, missing = outline, always with a text label. The page has full dark mode, visible focus rings, `prefers-reduced-motion` support, and motion only in response to user actions (upload done, expand/collapse, report arriving). The stylesheets are plain CSS with CSS variables, with no UI library.
+Clean, premium product look: calm neutrals, one indigo accent, glass cards (16 px radius, soft shadows), the Inter font with a clear type scale. The yellow highlighter is kept only for real resume evidence. Plain CSS with variables, no UI library.
+
+- **Mobile-first**: designed for 360–430 px phones, then tablet and desktop. Single column, 44 px+ tap targets, 16 px inputs (no iOS zoom), no sideways scroll. Each step's main button is full width and sticks to the bottom of the screen; the stepper becomes a compact sticky progress bar.
+- **Theme**: light / dark / system switch in the header (sun / moon / screen icons), saved in localStorage, default = system, with a smooth colour cross-fade. Set before first paint, so there is no flash.
+
+- **Hero**: bold headline over a slowly drifting gradient glow, one-line pitch, **Try it now** and **Try with a sample** (a fictional resume + job from `src/sample.ts`, never saved to your browser), "How it works" in 3 steps with icons, and a tech strip showing the active AI provider from `/api/health`.
+- **Stepper** (Resume → Job → Report) shows done / current / next. Finished steps collapse to a one-line summary with **Edit**.
+- **Modes in plain words**: *Quick check (≈3 s)* and *Deep check: AI plans its own steps (≈10–30 s)*. Every empty state and error says what to do next.
+- **Report**: verdict card with an animated score ring, staggered skill bars, a cards grid for gaps / keywords / prep / conditions, and the agent trace as a vertical timeline. While it runs you see the pipeline stages and a live seconds counter.
+- **Motion**: 200–300 ms fade + slide-up with stagger, button lift / press, inline spinners, drag-over highlight, upload success check, smooth collapse, toasts ("Copied", "Saved result, no tokens used"). All of it is turned off by `prefers-reduced-motion`.
+- **Accessibility**: status is never shown by colour alone (matched = solid bar, partial = hatched, missing = outline, always with a label). Good contrast in both themes, visible focus rings, skip link, keyboard-only use, responsive down to small phones.
 
 ## Token optimization
 

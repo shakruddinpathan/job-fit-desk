@@ -1,6 +1,7 @@
 // Keywords to add to your resume (copyable chips) and an interview prep checklist.
 import { useState } from 'react'
 import type { Report } from '../types'
+import { toast } from '../toast'
 import './Panels.css'
 
 export default function PrepPanel({ report }: { report: Report }) {
@@ -11,6 +12,7 @@ export default function PrepPanel({ report }: { report: Report }) {
     try {
       await navigator.clipboard.writeText(report.resumeKeywordsToAdd.join(', '))
       setCopied(true)
+      toast('Copied')
       setTimeout(() => setCopied(false), 2000)
     } catch {
       // Clipboard blocked: the chips are still selectable text

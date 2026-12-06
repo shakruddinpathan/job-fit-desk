@@ -143,12 +143,21 @@ export interface TailorRequest {
   keywords: string[]
 }
 
-/** The resume reworded for one job. Every claim is checked against the resume in code. */
+export type LineStatus = 'unchanged' | 'edited' | 'removed'
+
+/** One resume line, in its original position. "unchanged" lines equal `original` exactly. */
+export interface TailoredLine {
+  original: string
+  text: string
+  status: LineStatus
+  /** Job keywords newly worked into this line */
+  keywordsUsed: string[]
+}
+
+/** The COMPLETE resume, same order and sections, edited in place. Checked against the resume in code. */
 export interface TailoredResume {
-  headline: string
-  summary: string
-  skills: string[]
-  experienceBullets: { original: string; rewritten: string; keywordsUsed: string[] }[]
+  /** title "" = the top block (name, contact) before the first heading */
+  sections: { title: string; lines: TailoredLine[] }[]
   keywordsAdded: string[]
   /** Job keywords the resume cannot prove, so they were left out */
   missingButNotAdded: string[]

@@ -1,4 +1,4 @@
-// "Tailor my resume for this job": ONE LLM call that rewords the resume.
+// "Tailor my resume for this job": ONE LLM call that returns the full resume, edited in place.
 // It reuses the analysis (skill ledger + resumeKeywordsToAdd), so the job is not analysed again.
 // cleanTailoredResume() then removes anything the resume cannot prove.
 import type { SkillRow, TailoredResume } from '../src/types.js'
@@ -11,27 +11,37 @@ const list = (description: string): JsonSchema => ({ type: 'array', items: { typ
 const TAILOR_SCHEMA: JsonSchema = {
   type: 'object',
   properties: {
-    headline: { type: 'string' },
-    summary: { type: 'string' },
-    skills: list('Max 15, from the resume'),
-    experienceBullets: {
+    sections: {
       type: 'array',
-      description: 'Max 6',
       items: {
         type: 'object',
         properties: {
-          original: { type: 'string', description: 'Copied exactly from the resume' },
-          rewritten: { type: 'string' },
-          keywordsUsed: list('Job keywords used in this bullet'),
+          title: { type: 'string', description: 'Heading copied from the resume, "" for the top block' },
+          lines: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                original: { type: 'string', description: 'Copied exactly from the resume' },
+                text: { type: 'string', description: 'New text if edited, else ""' },
+                status: { type: 'string', enum: ['unchanged', 'edited', 'removed'] },
+                keywordsUsed: list('Job keywords newly added to this line'),
+              },
+              required: ['original', 'text', 'status', 'keywordsUsed'],
+            },
+          },
         },
-        required: ['original', 'rewritten', 'keywordsUsed'],
+        required: ['title', 'lines'],
       },
     },
     keywordsAdded: list('Keywords worked into the resume'),
     missingButNotAdded: list('Job keywords the resume cannot prove'),
   },
-  required: ['headline', 'summary', 'skills', 'experienceBullets', 'keywordsAdded', 'missingButNotAdded'],
+  required: ['sections', 'keywordsAdded', 'missingButNotAdded'],
 }
+
+// The whole resume comes back, so allow a bigger output than the default cap
+const TAILOR_MAX_TOKENS = 6000
 
 export interface TailorInput {
   jobDescription: string
@@ -55,6 +65,7 @@ export async function tailorResume(input: TailorInput) {
   const jobKeywords = [...skills.map((s) => s.skill), ...keywords]
   const tailored: TailoredResume = await llm.extractJson(TAILOR_PROMPT, text, TAILOR_SCHEMA, (raw) =>
     cleanTailoredResume(raw, input.resumeText, skills, jobKeywords),
+    TAILOR_MAX_TOKENS,
   )
   return { tailored, usage: { inputTokens: llm.stats.inputTokens, outputTokens: llm.stats.outputTokens }, model: llm.model }
 }
